@@ -9,6 +9,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 from aiohttp import web
 from h3_engine import H3Engine
+from cloud_engine import CloudEngine
 from h3_jobs import JobStore
 from model_catalog import LEGACY_PRESETS
 from server_settings import JOB_MODES, ServerSettings
@@ -47,12 +48,13 @@ def make_app(settings=None, engine=None, *, start_worker=True, model_manager=Non
         recovery = TemporaryDirectory(prefix="studio-recovery-")
         settings = replace(settings, data=Path(recovery.name), sqlite_dir=None)
         store = open_store(settings)
-    engine = (
-        engine
-        if engine is not None
-        else H3Engine(settings.comfyui, settings.comfy_args, audio_settings=settings)
-    )
-    if model_manager is None and (start_worker or manage_environment):
+    if engine is None:
+        engine = (
+            CloudEngine(settings)
+            if settings.is_cloud
+            else H3Engine(settings.comfyui, settings.comfy_args, audio_settings=settings)
+        )
+    if model_manager is None and (start_worker or manage_environment) and not settings.is_cloud:
         model_manager = ModelManager(desired_settings)
     worker = Worker(store, engine, settings)
     app = web.Application(client_max_size=256 * 1024**2)

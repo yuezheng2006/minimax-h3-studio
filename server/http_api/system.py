@@ -49,6 +49,7 @@ async def health(request):
     return web.json_response(
         {
             "state": worker.state,
+            "backend": settings.backend,
             "setup_required": bool(environment and environment.setup_required),
             "load_error": worker.load_error,
             "running": worker.running_id,
