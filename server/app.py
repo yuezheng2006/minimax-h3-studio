@@ -10,6 +10,7 @@ import sqlite3
 import sys
 from aiohttp import web
 from h3_engine import H3Engine
+from cloud_engine import CloudEngine
 from h3_jobs import JobStore
 from model_catalog import LEGACY_PRESETS
 from server_settings import JOB_MODES, ServerSettings
@@ -19,6 +20,12 @@ from http_api import system, jobs, submissions, frontend, video_exports, environ
 from environment_config import read_config, state_directory
 from studio_environment import StudioEnvironment
 from tls_certs import build_ssl_context
+
+
+def build_engine(settings):
+    if settings.is_cloud:
+        return CloudEngine(settings)
+    return H3Engine(settings.comfyui, settings.comfy_args, audio_settings=settings)
 
 
 def make_app(settings=None, engine=None, *, start_worker=True, model_manager=None, manage_environment=False):
@@ -38,12 +45,8 @@ def make_app(settings=None, engine=None, *, start_worker=True, model_manager=Non
     store.backfill_lora(LEGACY_PRESETS)
     store.retire_unsupported(JOB_MODES)
     store.fail_running("server restarted while the job was running")
-    engine = (
-        engine
-        if engine is not None
-        else H3Engine(settings.comfyui, settings.comfy_args, audio_settings=settings)
-    )
-    if model_manager is None and (start_worker or manage_environment):
+    engine = engine if engine is not None else build_engine(settings)
+    if model_manager is None and (start_worker or manage_environment) and not settings.is_cloud:
         model_manager = ModelManager(desired_settings)
     worker = Worker(store, engine, settings)
     app = web.Application(client_max_size=256 * 1024**2, middlewares=[environment_api.setup_gate])

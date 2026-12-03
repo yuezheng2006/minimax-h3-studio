@@ -113,7 +113,7 @@ class StudioEnvironment:
         return (self.restarting or self.busy_installing or self.worker.running_id
                 or self.worker.dictating or self.worker.speech_jobs
                 or (self.worker.state == "ready" and self.worker.store.queued_ids())
-                or self.models.has_active_downloads())
+                or (self.models is not None and self.models.has_active_downloads()))
 
     def start_worker(self):
         if not self.boot_issue:
@@ -124,14 +124,19 @@ class StudioEnvironment:
         try:
             self.worker.engine.bootstrap()
         except (Exception, SystemExit) as exc:
-            log.exception("ComfyUI initialization failed")
-            self.boot_issue = f"Could not initialize ComfyUI. {exc or type(exc).__name__}"
+            log.exception("inference backend initialization failed")
+            label = "cloud API" if self.settings.is_cloud else "ComfyUI"
+            self.boot_issue = f"Could not initialize {label}. {exc or type(exc).__name__}"
             self.worker.state = "setup"
         else:
             self.worker.start()
 
     def _bootstrap_issue(self):
         settings = self.settings
+        if settings.is_cloud:
+            if not settings.cloud_api_key:
+                return "Set H3_CLOUD_API_KEY or MINIMAX_API_KEY for the cloud backend."
+            return None
         if not settings.comfyui:
             return "Choose a ComfyUI directory in Configuration."
         if not (settings.comfyui / "main.py").is_file():
@@ -175,25 +180,31 @@ class StudioEnvironment:
         settings = self.settings
         defaults = replace(settings, audio_cpp_dir=None, audio_tools_dir=None)
         runtimes = []
-        for key, label in ((AUDIO_RUNTIME_BUNDLE, "audio.cpp runtime"), (SOULX, "SoulX-Singer-SVC"), (AUK, "AuK-Flash")):
-            info = self.models.view(key, probe=False)
-            runtimes.append({"id": key, "label": label, "status": info["status"],
-                             "path": info["runtime"], "message": info["message"], "files": info["files"]})
+        if self.models is not None:
+            for key, label in ((AUDIO_RUNTIME_BUNDLE, "audio.cpp runtime"), (SOULX, "SoulX-Singer-SVC"), (AUK, "AuK-Flash")):
+                info = self.models.view(key, probe=False)
+                runtimes.append({"id": key, "label": label, "status": info["status"],
+                                 "path": info["runtime"], "message": info["message"], "files": info["files"]})
         native = getattr(self.worker.engine, "audio_cpp", None)
         issue = self.boot_issue or "The inference runtime could not start. Check the dependencies below."
         return {
             "setup_required": self.setup_required,
             "issue": issue if self.setup_required else None,
+            "backend": settings.backend,
+            "cloud_model": settings.cloud_model if settings.is_cloud else None,
             "state": self.worker.state, "restarting": self.restarting, "admin": admin,
             "configuration": self.configuration(), "storage": self.storage(),
             "default_paths": {"audio_cpp_dir": str(defaults.audio_root), "audio_tools_dir": str(defaults.audio_tools)},
             "managed_paths": {"comfyui": str(state_directory() / "ComfyUI"),
                               "python": str(state_directory() / "python/bin/python")},
-            "checks": [{"id": key, "label": label, "action": action, **self.checks.get(key, {"status": "unknown"})}
-                       for key, (label, action) in CHECKS.items()],
-            "gpu": self.gpu, "checking": self.check_task is not None and not self.check_task.done(),
+            "checks": [] if settings.is_cloud else [
+                {"id": key, "label": label, "action": action, **self.checks.get(key, {"status": "unknown"})}
+                for key, (label, action) in CHECKS.items()
+            ],
+            "gpu": None if settings.is_cloud else self.gpu,
+            "checking": self.check_task is not None and not self.check_task.done(),
             "diagnostics_error": self.diagnostics_error,
-            "can_install": self.supported_host,
+            "can_install": False if settings.is_cloud else self.supported_host,
             "audio_runtime_running": bool(native and native.status.get("running")),
             "ffmpeg": ffmpeg_path(),
             "runtimes": runtimes, "installation": self.installation, "tls_error": self.tls_error,
