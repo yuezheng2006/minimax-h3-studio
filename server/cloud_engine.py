@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 import shutil
 import subprocess
-from fractions import Fraction
 from pathlib import Path
 
 from cloud_client import CloudAPIError, MiniMaxCloudClient
@@ -90,12 +89,22 @@ class CloudEngine:
     def unload(self):
         return {"unloaded": True, "backend": "cloud"}
 
-    @staticmethod
-    def _ratio(width, height):
+    # MiniMax Video V2 accepts only these ratios (CN/global docs).
+    _ALLOWED_RATIOS = (
+        ("16:9", 16 / 9),
+        ("4:3", 4 / 3),
+        ("1:1", 1.0),
+        ("3:4", 3 / 4),
+        ("9:16", 9 / 16),
+        ("21:9", 21 / 9),
+    )
+
+    @classmethod
+    def _ratio(cls, width, height):
         if not width or not height:
-            return "adaptive"
-        frac = Fraction(int(width), int(height)).limit_denominator(100)
-        return f"{frac.numerator}:{frac.denominator}"
+            return "16:9"
+        value = int(width) / int(height)
+        return min(cls._ALLOWED_RATIOS, key=lambda item: abs(item[1] - value))[0]
 
     @staticmethod
     def _resolution(width, height):
