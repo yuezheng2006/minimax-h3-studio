@@ -28,40 +28,40 @@ const caUrl = computed(() => props.transport?.ca_url || '/ca.crt')
       <button
         type="button"
         class="btn transport-btn"
-        title="Install the local Root CA certificate to trust HTTPS"
+        title="安装本地根证书以信任 HTTPS"
         @click="dialog?.showModal()"
       >
         <PhCertificate :size="13" />
         <span>CA</span>
       </button>
-      <a class="btn transport-btn" :href="httpsUrl" title="Switch to HTTPS">
+      <a class="btn transport-btn" :href="httpsUrl" title="切换到 HTTPS">
         <PhLockSimple :size="13" />
         <span>HTTPS</span>
       </a>
     </template>
-    <a v-else class="btn transport-btn" :href="httpUrl" title="Switch to HTTP">
+    <a v-else class="btn transport-btn" :href="httpUrl" title="切换到 HTTP">
       <PhLockSimpleOpen :size="13" />
       <span>HTTP</span>
     </a>
 
     <dialog ref="dialog" class="cert-dialog" aria-labelledby="cert-dialog-title" @click.self="dialog?.close()">
       <div class="cert-body">
-        <h2 id="cert-dialog-title">Trust local HTTPS certificate</h2>
+        <h2 id="cert-dialog-title">信任本地 HTTPS 证书</h2>
         <p class="intro">
           Install this server's local Root CA once on your device so HTTPS opens without warnings and iOS enables Save to Photos for videos.
         </p>
         <ol class="steps">
-          <li>Tap <strong>Download Root CA</strong> below in Safari and allow the profile download.</li>
-          <li>On iPhone / iPad: open <strong>Settings → Profile Downloaded → Install</strong>.</li>
-          <li>Then open <strong>Settings → General → About → Certificate Trust Settings</strong> and enable full trust for <em>MiniMax-H3 Studio Local CA</em>.</li>
+          <li>在 Safari 中点击下方的<strong>下载根证书</strong>并允许下载描述文件。</li>
+          <li>在 iPhone 或 iPad 上打开<strong>设置 → 已下载描述文件 → 安装</strong>。</li>
+          <li>然后打开<strong>设置 → 通用 → 关于本机 → 证书信任设置</strong>，完全信任 <em>MiniMax-H3 Studio Local CA</em>。</li>
         </ol>
         <div class="cert-actions">
-          <button type="button" class="btn" @click="dialog?.close()">Close</button>
+          <button type="button" class="btn" @click="dialog?.close()">关闭</button>
           <a class="btn" :href="httpsUrl">
             <PhLockSimple :size="15" />Open HTTPS
           </a>
           <a class="btn primary" :href="caUrl">
-            <PhDownloadSimple :size="15" />Download Root CA
+            <PhDownloadSimple :size="15" />下载根证书
           </a>
         </div>
       </div>

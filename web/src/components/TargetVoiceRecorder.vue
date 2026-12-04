@@ -18,22 +18,22 @@ const timer = computed(() => `0:${String(elapsed.value).padStart(2, '0')}`)
   <div class="voice-recorder">
     <div class="controls">
       <button v-if="phase === 'recording'" type="button" class="btn small recording"
-        aria-label="Stop target voice recording" @click="stop">
+        aria-label="停止录制目标音色" @click="stop">
         <PhStop :size="13" weight="fill" />
-        <span>Stop</span><span class="mono">{{ timer }}</span>
+        <span>停止</span><span class="mono">{{ timer }}</span>
       </button>
-      <span v-else-if="phase === 'checking'" class="help" role="status">Opening microphone…</span>
+      <span v-else-if="phase === 'checking'" class="help" role="status">正在开启麦克风…</span>
       <button v-else type="button" class="btn small" :disabled="!secure || disabled" @click="start">
-        <PhMicrophone :size="15" />{{ file ? 'Record again' : 'Record voice' }}
+        <PhMicrophone :size="15" />{{ file ? '重新录制' : '录制声音' }}
       </button>
-      <button v-if="phase !== 'idle'" type="button" class="btn small icon" aria-label="Cancel target voice recording" @click="cancel()">
+      <button v-if="phase !== 'idle'" type="button" class="btn small icon" aria-label="取消录制目标音色" @click="cancel()">
         <PhX :size="14" />
       </button>
     </div>
-    <p v-if="!secure" class="help">Switch to HTTPS in the top bar to record.</p>
+    <p v-if="!secure" class="help">请在顶部切换到 HTTPS 后录音。</p>
     <p v-if="error" class="record-error" role="alert">{{ error }}</p>
     <p class="sample">
-      <span>Read or sing this sample</span>
+      <span>朗读或清唱以下示例</span>
       <span lang="zh">今天的风很轻，树叶在沙沙响。我们慢慢走回家吧。</span>
     </p>
   </div>

@@ -8,21 +8,21 @@ const mode = defineModel({ default: 't2v' })
 const groups = computed(() => [...new Set(generationModes.map((m) => m.group))].map((name) => ({ name, items: generationModes.filter((m) => m.group === name) })))
 </script>
 <template>
-  <nav class="mode-nav" aria-label="Studio">
+  <nav class="mode-nav" aria-label="工作台">
     <div class="pages">
-      <a href="/" title="Create" :class="{ active: !models && !environment }" :aria-current="!models && !environment ? 'page' : undefined" @click="emit('navigate', $event)">
+      <a href="/" title="创作" :class="{ active: !models && !environment }" :aria-current="!models && !environment ? 'page' : undefined" @click="emit('navigate', $event)">
         <PhPlusCircle :size="19" />
-        <span>Create</span>
+        <span>创作</span>
       </a>
-      <a href="/models" title="Models" :class="{ active: models }" :aria-current="models ? 'page' : undefined" @click="emit('navigate', $event)">
+      <a href="/models" title="模型" :class="{ active: models }" :aria-current="models ? 'page' : undefined" @click="emit('navigate', $event)">
         <PhDatabase :size="19" />
-        <span>Models</span>
+        <span>模型</span>
       </a>
-      <a href="/environment" title="Environment" aria-label="Environment" :class="{ active: environment }"
+      <a href="/environment" title="运行环境" aria-label="运行环境" :class="{ active: environment }"
         :aria-current="environment ? 'page' : undefined" @click="emit('navigate', $event)">
         <PhGearSix :size="19" />
-        <span class="desktop-environment">Environment</span>
-        <span class="mobile-environment">Env</span>
+        <span class="desktop-environment">运行环境</span>
+        <span class="mobile-environment">环境</span>
       </a>
     </div>
     <template v-if="!models && !environment && !setupRequired">

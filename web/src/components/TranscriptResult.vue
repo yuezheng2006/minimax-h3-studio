@@ -7,8 +7,8 @@ function clock(t) { return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).p
 <template>
   <div class="transcript-result">
     <p class="transcript-text">{{ transcript?.text || 'No speech was recognized.' }}</p>
-    <details v-if="cues.length"><summary>{{ cues.length }} timed segments<span v-if="transcript.segment_source === 'grouped_aligned_words'"> · grouped from aligned words</span></summary><div class="cues"><div v-for="(c, i) in cues" :key="i" class="cue"><span class="mono">{{ clock(c.start) }}–{{ clock(c.end) }}</span><p><b v-if="c.speaker !== undefined">Speaker {{ c.speaker }}: </b>{{ c.text }}</p></div></div></details>
-    <p v-else class="timing-note">No timestamp spans returned. Text exports remain available.</p>
+    <details v-if="cues.length"><summary>{{ cues.length }} 个时间段<span v-if="transcript.segment_source === 'grouped_aligned_words'"> · 按对齐后的词分组</span></summary><div class="cues"><div v-for="(c, i) in cues" :key="i" class="cue"><span class="mono">{{ clock(c.start) }}–{{ clock(c.end) }}</span><p><b v-if="c.speaker !== undefined">说话人 {{ c.speaker }}： </b>{{ c.text }}</p></div></div></details>
+    <p v-else class="timing-note">未返回时间段，仍可导出文本。</p>
   </div>
 </template>
 <style scoped>

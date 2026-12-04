@@ -64,32 +64,32 @@ onBeforeUnmount(() => {
 
 <template>
   <button class="btn small" @click="dialog.showModal()">
-    <PhDownloadSimple :size="14" />Export 1080p
+    <PhDownloadSimple :size="14" />导出 1080p
   </button>
   <dialog ref="dialog" class="export-dialog" :aria-labelledby="titleId" @click.self="dialog.close()">
     <form class="export-form" @submit.prevent="prepare">
-      <h2 :id="titleId">Export 1080p</h2>
+      <h2 :id="titleId">导出 1080p</h2>
       <p class="spec">{{ size }} · MP4</p>
       <label>
         Frame rate
         <select v-model="fps" class="input" :disabled="pending" @change="error = ''">
           <option value="30">30 fps (repeat frames)</option>
-          <option value="source">Keep source frame rate</option>
+          <option value="source">保留原帧率</option>
         </select>
       </label>
-      <p v-if="pending" class="spec" role="status">Preparing video…</p>
+      <p v-if="pending" class="spec" role="status">正在准备视频…</p>
       <p v-if="error" class="export-error" role="alert">{{ error }}</p>
       <div class="export-actions">
-        <button class="btn" type="button" @click="dialog.close()">Close</button>
+        <button class="btn" type="button" @click="dialog.close()">关闭</button>
         <template v-if="ready">
           <a class="btn" :class="{ primary: !canShareVideo }" :href="ready.url" :download="ready.name">
             <PhDownloadSimple :size="16" />Download MP4
           </a>
           <button v-if="canShareVideo" class="btn primary" type="button" @click="saveToPhotos">
-            <PhExport :size="16" />Save to Photos
+            <PhExport :size="16" />保存到照片
           </button>
         </template>
-        <button v-else class="btn primary" type="submit" :disabled="pending">Prepare export</button>
+        <button v-else class="btn primary" type="submit" :disabled="pending">准备导出</button>
       </div>
     </form>
   </dialog>
