@@ -33,10 +33,10 @@ def read_image(field, upload, *, respect_orientation=False):
 def read_video(upload, field="ref_video", min_seconds=REF_VIDEO_MIN_SECONDS):
     """(bytes, suffix, (w, h), seconds) for an uploaded video, None when absent, raises ValueError if unreadable
     or shorter than min_seconds. Reference videos longer than the job are trimmed to its length at run time."""
-    import av
-
     if not isinstance(upload, web.FileField):
         return None
+    import av
+
     data = upload.file.read()
     try:
         with av.open(io.BytesIO(data)) as container:
@@ -62,10 +62,10 @@ def read_video(upload, field="ref_video", min_seconds=REF_VIDEO_MIN_SECONDS):
 
 def read_audio(upload):
     """(bytes, suffix, seconds) for an uploaded audio file, None when absent, raises ValueError if unreadable."""
-    import av
-
     if not isinstance(upload, web.FileField):
         return None
+    import av
+
     data = upload.file.read()
     try:
         with av.open(io.BytesIO(data)) as container:
