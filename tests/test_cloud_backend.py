@@ -101,6 +101,7 @@ class CloudEngineTests(unittest.TestCase):
             self.assertEqual(video.read_bytes(), b"video")
             self.assertEqual(result["models"]["cloud_task_id"], "task-9")
             self.assertEqual(result["models"]["backend"], "cloud")
+            self.assertEqual(CloudEngine._ratio(960, 544), "16:9")
 
     def test_image_to_video_uploads_first_frame(self):
         with tempfile.TemporaryDirectory() as temp:
