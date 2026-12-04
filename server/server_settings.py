@@ -93,7 +93,8 @@ class ServerSettings:
             ),
             backend=backend,
             cloud_api_key=cloud_key,
-            cloud_base_url=(os.environ.get("H3_CLOUD_BASE_URL") or "https://api.minimax.io").strip().rstrip("/"),
+            # Default to MiniMax China API; override with api.minimax.io for the international platform.
+            cloud_base_url=(os.environ.get("H3_CLOUD_BASE_URL") or "https://api.minimax.cn").strip().rstrip("/"),
             cloud_model=(os.environ.get("H3_CLOUD_MODEL") or "MiniMax-H3").strip(),
             cloud_timeout=int(os.environ.get("H3_CLOUD_TIMEOUT", "1800")),
         )

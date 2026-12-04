@@ -11,7 +11,7 @@ from urllib import error, request
 
 log = logging.getLogger("h3.cloud")
 
-DEFAULT_BASE_URL = "https://api.minimax.io"
+DEFAULT_BASE_URL = "https://api.minimax.cn"
 POLL_INTERVAL_SEC = 2.0
 DEFAULT_TIMEOUT_SEC = 1800
 
