@@ -2,7 +2,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { PhUploadSimple, PhX } from '@phosphor-icons/vue'
 const file = defineModel({ default: null })
-const props = defineProps({ label: { type: String, default: 'Audio or video file' }, video: { type: Boolean, default: false }, pickerText: String })
+const props = defineProps({ label: { type: String, default: '音频或视频文件' }, video: { type: Boolean, default: false }, pickerText: String })
 const url = ref('')
 watch(file, (value) => { if (url.value) URL.revokeObjectURL(url.value); url.value = value ? URL.createObjectURL(value) : '' }, { immediate: true })
 onBeforeUnmount(() => { if (url.value) URL.revokeObjectURL(url.value) })
@@ -11,12 +11,12 @@ function pick(files) { if (files?.[0]) file.value = files[0] }
 <template>
   <div class="audio-upload" @dragover.prevent @drop.prevent="pick($event.dataTransfer.files)">
     <template v-if="file">
-      <div class="file-row"><span class="mono" :title="file.name">{{ file.name }}</span><button type="button" class="btn icon small" :aria-label="`Remove ${label}`" @click="file = null"><PhX :size="14" /></button></div>
+      <div class="file-row"><span class="mono" :title="file.name">{{ file.name }}</span><button type="button" class="btn icon small" :aria-label="`移除${label}`" @click="file = null"><PhX :size="14" /></button></div>
       <video v-if="file.type.startsWith('video/')" :src="url" controls preload="metadata" playsinline />
       <audio v-else :src="url" controls preload="metadata" />
     </template>
     <label v-else class="picker">
-      <PhUploadSimple :size="23" /><span>{{ pickerText || `Drop ${video ? 'audio or video' : 'reference audio'} here` }}</span><small>or choose a file</small>
+      <PhUploadSimple :size="23" /><span>{{ pickerText || (video ? '将音频或视频拖到这里' : '将参考音频拖到这里') }}</span><small>或点击选择文件</small>
       <input type="file" :accept="video ? 'audio/*,video/*,.mkv' : 'audio/*,video/*'" :aria-label="label" @change="pick($event.target.files); $event.target.value = ''" />
     </label>
   </div>

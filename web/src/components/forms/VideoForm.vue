@@ -273,50 +273,50 @@ defineExpose({ reuse, useAsRef, useAsFrame, useAsAudio })
 <template>
   <form class="generation-form" @submit.prevent="submit">
     <div v-if="mode === 'r2v'" class="field">
-      <span class="field-label">Reference images<span class="aside">People, objects or places; image N is &lt;Subject N&gt;</span></span>
+      <span class="field-label">参考图<span class="aside">可参考人物、物体或地点。第 N 张图对应 &lt;Subject N&gt;。</span></span>
       <RefImages v-model="refs" :max="maxRefs || 6" />
     </div>
 
     <div v-if="mode === 'r2v'" class="field">
-      <span class="field-label">Reference videos<span class="aside">Motion, camera or scene, with its sound</span></span>
+      <span class="field-label">参考视频<span class="aside">参考动作、运镜、场景和声音</span></span>
       <RefImages v-model="refVideos" video :first="refs.length + 1" :max="maxRefVideos || 3" />
-      <p v-if="refVideos.length" class="help">Each reference video multiplies the generation time (a 5 s clip at 544p: ~26 s → ~100 s).</p>
+      <p v-if="refVideos.length" class="help">添加参考视频可能显著增加生成耗时。</p>
     </div>
 
     <div v-if="mode === 'i2v'" class="field composer-attachment">
-      <span class="field-label">Keyframes<span class="aside">Add a last frame to move between the two</span></span>
+      <span class="field-label">关键帧<span class="aside">添加尾帧以在两帧之间生成动画</span></span>
       <div class="keyframes">
         <div class="keyframe">
-          <span class="kf-label">First frame</span>
-          <ImageDrop v-model="imageFile" label="first frame" placeholder="Drop or click to choose" @size="imageSize = $event" />
+          <span class="kf-label">首帧</span>
+          <ImageDrop v-model="imageFile" label="首帧" placeholder="拖入或点击选择" @size="imageSize = $event" />
         </div>
         <div class="keyframe">
-          <span class="kf-label">Last frame <span class="muted">(optional)</span></span>
-          <ImageDrop v-model="lastFile" label="last frame" placeholder="Drop or click to choose" />
+          <span class="kf-label">尾帧 <span class="muted">（可选）</span></span>
+          <ImageDrop v-model="lastFile" label="尾帧" placeholder="拖入或点击选择" />
         </div>
       </div>
-      <p v-if="lastFile && !imageFile" class="help warn">A last frame needs a first frame.</p>
+      <p v-if="lastFile && !imageFile" class="help warn">添加尾帧前请先添加首帧。</p>
     </div>
 
     <VideoPromptFields v-model:raw-mode="rawMode" v-model:raw="raw" v-model:sections="sections" :mode="mode" @toggle-raw="toggleRaw" @pick-prompt="(item) => applySavedPrompt(item.prompt)" />
 
     <div class="field">
-      <span class="field-label">Guide audio<span class="aside">Optional; the shot is generated to match it</span></span>
+      <span class="field-label">引导音频<span class="aside">可选，用于引导镜头生成</span></span>
       <div v-if="audioFile" class="guide">
         <audio :src="audioUrl" controls preload="metadata" />
         <div class="guide-row">
           <span class="mono guide-name" :title="audioFile.name">{{ audioFile.name }}</span>
           <label class="guide-start">
-            Start at
+            起点
             <input v-model.number="audioStart" class="input mono" type="number" min="0" step="0.1" />
-            s
+            秒
           </label>
-          <button type="button" class="btn quiet small" @click="audioFile = null">Remove</button>
+          <button type="button" class="btn quiet small" @click="audioFile = null">移除</button>
         </div>
-        <p class="help">The {{ (frames / 24).toFixed(2) }} s from this point become the shot's soundtrack; singing and speech drive the mouths and motion.</p>
+        <p class="help">从此处起的 {{ (frames / 24).toFixed(2) }} 秒用于引导镜头的声音与口型。</p>
       </div>
       <label v-else class="btn guide-pick">
-        Choose an audio file
+        选择音频文件
         <input type="file" accept="audio/*" class="sr-only" @change="pickAudio" />
       </label>
     </div>
@@ -330,7 +330,7 @@ defineExpose({ reuse, useAsRef, useAsFrame, useAsAudio })
     />
 
     <div class="field">
-      <span class="field-label">Aspect ratio</span>
+      <span class="field-label">画幅比例</span>
       <div class="chips">
         <button
           v-for="a in aspectOptions"
@@ -341,14 +341,14 @@ defineExpose({ reuse, useAsRef, useAsFrame, useAsAudio })
           :aria-pressed="aspect === a"
           :disabled="a === 'image' && !imageFile"
           @click="aspect = a"
-        >{{ a === 'image' ? 'Match image' : a }}</button>
+        >{{ a === 'image' ? '匹配图像' : a }}</button>
       </div>
     </div>
 
     <div class="field">
       <label for="duration" class="field-label">
-        <span>Duration</span>
-        <span class="aside mono">{{ frames }} frames / {{ timecode }}</span>
+        <span>时长</span>
+        <span class="aside mono">{{ frames }} 帧 / {{ timecode }}</span>
       </label>
       <div class="timeline">
         <input
@@ -368,8 +368,8 @@ defineExpose({ reuse, useAsRef, useAsFrame, useAsAudio })
       </div>
     </div>
 
-    <FormFooter v-model:seed="seed" :ready="ready" :submitting="submitting" :can-submit="canSubmit" :error="error" label="Generate video">
-      <span v-if="outputSize" class="mono">{{ outputSize.join('×') }}</span><span class="muted">About {{ estimate }} s</span>
+    <FormFooter v-model:seed="seed" :ready="ready" :submitting="submitting" :can-submit="canSubmit" :error="error" label="生成视频">
+      <span v-if="outputSize" class="mono">{{ outputSize.join('×') }}</span><span class="muted">预计约 {{ estimate }} 秒</span>
     </FormFooter>
   </form>
 </template>

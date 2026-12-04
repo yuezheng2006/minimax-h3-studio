@@ -44,9 +44,9 @@ onBeforeUnmount(close)
 </script>
 <template>
   <div class="upscale">
-    <button ref="button" class="btn small" :aria-expanded="open" @click="toggle"><PhArrowsOut :size="14" />Upscale</button>
+    <button ref="button" class="btn small" :aria-expanded="open" @click="toggle"><PhArrowsOut :size="14" />放大</button>
     <Teleport to="body">
-      <div v-if="open" ref="panel" class="upscale-menu" role="group" aria-label="Upscale options" :style="position">
+      <div v-if="open" ref="panel" class="upscale-menu" role="group" aria-label="放大选项" :style="position">
         <div v-for="u in upscalers" :key="u.id" class="menu-row">
           <span class="menu-label">{{ u.label }}</span>
           <button v-for="t in u.targets" :key="t" class="btn small" @click="pick(u.id, t)">{{ t }}</button>

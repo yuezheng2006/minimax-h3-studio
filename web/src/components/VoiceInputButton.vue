@@ -46,19 +46,19 @@ const buttonTitle = computed(() => {
         type="button"
         class="btn small voice-stop"
         :aria-label="`Stop recording for ${label}`"
-        title="Click to stop recording and recognize"
+        title="点击停止录音并识别"
         @click="stop"
       >
         <i class="voice-dot" aria-hidden="true" />
         <span class="mono voice-time">{{ timerText }}</span>
         <PhStop :size="11" weight="fill" />
-        <span>Stop</span>
+        <span>停止</span>
       </button>
       <button
         type="button"
         class="btn quiet icon small voice-cancel"
         :aria-label="`Cancel recording for ${label}`"
-        title="Cancel recording"
+        title="取消录音"
         @click="cancel()"
       >
         <PhX :size="13" />
@@ -67,12 +67,12 @@ const buttonTitle = computed(() => {
 
     <span v-else-if="phase === 'transcribing'" class="voice-busy" role="status" aria-live="polite">
       <PhCircleNotch :size="13" class="voice-spin" />
-      <span>Recognizing…</span>
+      <span>正在识别…</span>
     </span>
 
     <span v-else-if="phase === 'checking'" class="voice-busy" role="status" aria-live="polite">
       <PhCircleNotch :size="13" class="voice-spin" />
-      <span>Starting…</span>
+      <span>正在启动…</span>
     </span>
 
     <button
@@ -92,7 +92,7 @@ const buttonTitle = computed(() => {
 
   <p v-if="error" class="voice-error" role="alert">
     <span>{{ error }}</span>
-    <button type="button" class="voice-dismiss" aria-label="Dismiss voice input error" @click="clearError">
+    <button type="button" class="voice-dismiss" aria-label="关闭语音输入错误提示" @click="clearError">
       <PhX :size="12" />
     </button>
   </p>

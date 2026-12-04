@@ -11,8 +11,8 @@ const storage = computed(() => environment.value?.storage ?? [])
 const studio = computed(() => storage.value.filter(({ id }) => id === 'data' || id === 'sqlite'))
 const models = computed(() => storage.value.filter(({ id }) => id !== 'data' && id !== 'sqlite'))
 const sections = computed(() => [
-  { id: 'studio-storage', title: 'Studio data', icon: PhDatabase, entries: studio.value },
-  { id: 'model-storage', title: 'Model directories', icon: PhHardDrives, entries: models.value },
+  { id: 'studio-storage', title: 'Studio 数据', icon: PhDatabase, entries: studio.value },
+  { id: 'model-storage', title: '模型目录', icon: PhHardDrives, entries: models.value },
 ])
 
 async function refresh() {
@@ -29,8 +29,8 @@ async function refresh() {
 
 function sizeLabel(entry) {
   const parts = []
-  if (entry.size != null) parts.push(`${(entry.size / 1024 ** 2).toFixed(1)} MiB in use`)
-  if (entry.free != null) parts.push(`${(entry.free / 1024 ** 3).toFixed(1)} GiB free`)
+  if (entry.size != null) parts.push(`${(entry.size / 1024 ** 2).toFixed(1)} MiB 已使用`)
+  if (entry.free != null) parts.push(`${(entry.free / 1024 ** 3).toFixed(1)} GiB 可用`)
   return parts.join(' · ')
 }
 
@@ -41,20 +41,21 @@ onMounted(refresh)
   <section class="environment" aria-labelledby="environment-title">
     <header class="heading">
       <div>
-        <h1 id="environment-title">Environment</h1>
-        <p>Storage paths inside the container. Set them through your Docker mounts.</p>
+        <h1 id="environment-title">运行环境</h1>
+        <p v-if="environment?.backend === 'cloud'">云端模型 · {{ environment.cloud_model }}</p>
+        <p v-else>容器内的存储路径由 Docker 挂载配置。</p>
       </div>
       <button type="button" class="btn small" :disabled="loading" @click="refresh">
-        <PhArrowClockwise :size="15" /> {{ loading ? 'Checking…' : 'Refresh' }}
+        <PhArrowClockwise :size="15" /> {{ loading ? '正在检查…' : '刷新' }}
       </button>
     </header>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <p v-if="!environment && loading" class="muted" role="status">Checking storage…</p>
+    <p v-if="!environment && loading" class="muted" role="status">正在检查存储…</p>
     <template v-if="environment">
       <div v-if="environment.issue" class="notice" role="alert">{{ environment.issue }}</div>
       <div v-if="environment.tls_error" class="notice" role="alert">
-        HTTPS is unavailable. Check the ports and TLS files in the data directory.
+        HTTPS 不可用。请检查端口和数据目录中的 TLS 文件。
       </div>
 
       <div class="storage-grid">
@@ -64,7 +65,7 @@ onMounted(refresh)
             <div v-for="entry in section.entries" :key="entry.id" class="storage-row">
               <dt>{{ entry.label }}</dt>
               <dd class="state" :class="{ missing: !entry.exists }">
-                {{ !entry.exists ? 'Missing' : entry.writable ? 'Writable' : 'Read-only' }}
+                {{ !entry.exists ? '缺失' : entry.writable ? '可写' : '只读' }}
               </dd>
               <dd class="path mono">{{ entry.path }}</dd>
               <dd v-if="sizeLabel(entry)" class="size">{{ sizeLabel(entry) }}</dd>
@@ -72,7 +73,7 @@ onMounted(refresh)
           </dl>
           <a v-if="section.id === 'model-storage' && !environment.setup_required" class="model-link"
             href="/models" @click="emit('navigate', $event)">
-            Manage model downloads <PhArrowRight :size="14" />
+            管理模型下载 <PhArrowRight :size="14" />
           </a>
         </section>
       </div>

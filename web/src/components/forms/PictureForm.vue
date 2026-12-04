@@ -65,23 +65,23 @@ defineExpose({ reuse, useAsEdit })
 <template>
   <form class="generation-form" @submit.prevent="submit">
     <div v-if="maxRefs" class="field">
-      <span class="field-label">Task</span>
+      <span class="field-label">任务</span>
       <div class="chips">
-        <button type="button" class="chip" :class="{ on: !picEdit }" :aria-pressed="!picEdit" @click="picEdit = false">Generate</button>
-        <button type="button" class="chip" :class="{ on: picEdit }" :aria-pressed="picEdit" @click="picEdit = true; picAspect = 'image'">Edit images</button>
+        <button type="button" class="chip" :class="{ on: !picEdit }" :aria-pressed="!picEdit" @click="picEdit = false">生成</button>
+        <button type="button" class="chip" :class="{ on: picEdit }" :aria-pressed="picEdit" @click="picEdit = true; picAspect = 'image'">编辑图像</button>
       </div>
     </div>
     <div v-if="editing" class="field composer-attachment">
-      <span class="field-label">Input images<span class="aside">Up to {{ maxRefs }} · first image is the canvas</span></span>
+      <span class="field-label">输入图像<span class="aside">最多 {{ maxRefs }} 张 · 第一张作为画布</span></span>
       <RefImages v-model="refs" :subjects="false" :max="maxRefs" />
-      <p class="help">Describe what to change and what to preserve.<template v-if="refs.length > 1"> Refer to the inputs as {{ imageModel === 'qwen-image-21-turbo' ? '&lt;image1&gt;, &lt;image2&gt;…' : 'image 1, image 2…' }}.</template></p>
+      <p class="help">说明要修改和保留的内容。<template v-if="refs.length > 1">使用以下标记引用输入图像，{{ imageModel === 'qwen-image-21-turbo' ? '&lt;image1&gt;, &lt;image2&gt;…' : 'image 1, image 2…' }}.</template></p>
     </div>
     <div class="field composer-primary">
       <div class="field-head">
-        <label for="pic-prompt" class="field-label">{{ editing ? 'Edit instruction' : 'Prompt' }}</label>
+        <label for="pic-prompt" class="field-label">{{ editing ? 'Edit instruction' : '提示词' }}</label>
         <VoiceInputButton
           :id="`picture-${imageModel}`"
-          :label="editing ? 'Edit instruction' : 'Prompt'"
+          :label="editing ? 'Edit instruction' : '提示词'"
           @result="(t) => { picPrompt = t }"
         />
       </div>
@@ -91,18 +91,18 @@ defineExpose({ reuse, useAsEdit })
       <p class="help">{{ editing ? 'A precise change works best. Keep the parts you want to preserve in the instruction.' : 'Describe subject, style, framing and background.' }}</p>
     </div>
     <div class="field">
-      <span class="field-label">Aspect ratio</span>
-      <p v-if="editing && editFollowsInput" class="help">Follows the first input image, around one megapixel.</p>
+      <span class="field-label">画幅比例</span>
+      <p v-if="editing && editFollowsInput" class="help">沿用首张图像的比例，分辨率约为 100 万像素。</p>
       <div v-else class="chips">
-        <button v-if="editing" type="button" class="chip" :class="{ on: picAspect === 'image' }" @click="picAspect = 'image'">Follow input</button>
+        <button v-if="editing" type="button" class="chip" :class="{ on: picAspect === 'image' }" @click="picAspect = 'image'">沿用输入比例</button>
         <button v-for="a in aspects" :key="a" type="button" class="chip" :class="{ on: picAspect === a }" :aria-pressed="picAspect === a" @click="picAspect = a">{{ a }}</button>
       </div>
       <dl v-if="models" class="models">
-        <div><dt>Model</dt><dd class="mono" :title="models.unet">{{ shortModel(models.unet) }}</dd></div>
-        <div><dt>Sampler</dt><dd class="mono">{{ sampler }} · {{ models.steps }} steps · cfg {{ models.cfg }}</dd></div>
+        <div><dt>模型</dt><dd class="mono" :title="models.unet">{{ shortModel(models.unet) }}</dd></div>
+        <div><dt>采样器</dt><dd class="mono">{{ sampler }} · {{ models.steps }} steps · cfg {{ models.cfg }}</dd></div>
       </dl>
     </div>
-    <FormFooter v-model:seed="seed" :ready="ready" :submitting="submitting" :can-submit="canSubmit" :error="error" :label="editing ? 'Edit picture' : 'Generate picture'">
+    <FormFooter v-model:seed="seed" :ready="ready" :submitting="submitting" :can-submit="canSubmit" :error="error" :label="editing ? '编辑图像' : '生成图像'">
       <span class="mono">{{ pictureSize?.join('×') || 'Matches input' }}</span>
       <span class="muted">{{ models?.steps }} steps<template v-if="editing"> · {{ refs.length }} input{{ refs.length === 1 ? '' : 's' }}</template></span>
     </FormFooter>

@@ -29,7 +29,7 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 <template>
   <div class="action-strip" :class="{ left, right }">
-    <div ref="rail" class="rail" role="group" aria-label="Job actions; scroll horizontally for more" tabindex="0" @scroll.passive="measure" @wheel="wheel" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
+    <div ref="rail" class="rail" role="group" aria-label="任务操作，可横向滚动查看更多" tabindex="0" @scroll.passive="measure" @wheel="wheel" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
       <div ref="items" class="items"><slot /></div>
     </div>
   </div>

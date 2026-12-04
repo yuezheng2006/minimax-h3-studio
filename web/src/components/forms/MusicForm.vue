@@ -59,10 +59,10 @@ defineExpose({ reuse })
 
       <div class="field composer-primary">
         <div class="field-head">
-          <label for="music-caption" class="field-label">Caption<span class="aside">Style, mood, vocals, arrangement</span></label>
+          <label for="music-caption" class="field-label">描述<span class="aside">风格、情绪、人声、编曲</span></label>
           <VoiceInputButton
             id="music-caption"
-            label="Caption"
+            label="描述"
             @result="(t) => { musicCaption = t }"
           />
         </div>
@@ -77,15 +77,15 @@ defineExpose({ reuse })
           spellcheck="false"
           :placeholder="MUSIC_CAPTION_HINT"
         />
-        <p class="help">Write three parts: Global Metadata (genre, BPM, key, mood), Vocal Details and Arrangement. The more specific, the closer the result.</p>
+        <p class="help">分别描述整体设定（曲风、BPM、调性、情绪）、人声和编曲。</p>
       </div>
 
       <div class="field">
         <div class="field-head">
-          <label for="music-lyrics" class="field-label">Lyrics<span class="aside">Empty for an instrumental</span></label>
+          <label for="music-lyrics" class="field-label">歌词<span class="aside">留空生成纯音乐</span></label>
           <VoiceInputButton
             id="music-lyrics"
-            label="Lyrics"
+            label="歌词"
             compact
             @result="(t) => { musicLyrics = t }"
           />
@@ -98,12 +98,12 @@ defineExpose({ reuse })
           spellcheck="false"
           :placeholder="MUSIC_LYRICS_HINT"
         />
-        <p class="help">Section tags such as [Intro], [Verse], [Chorus], [Bridge], [Instrumental] and [Outro] set the song structure.</p>
+        <p class="help">用 [Intro]、[Verse]、[Chorus]、[Bridge]、[Instrumental]、[Outro] 等标签设置歌曲结构。</p>
       </div>
 
       <div class="field">
         <label for="music-duration" class="field-label">
-          <span>Maximum length</span>
+          <span>最长时长</span>
           <span class="aside mono">{{ musicLength }}</span>
         </label>
         <input
@@ -117,17 +117,17 @@ defineExpose({ reuse })
         />
         <p v-if="lyricsTooShort" class="help warn">
           The lyrics need about {{ clock(lyricsNeed) }}; at {{ musicLength }} the song will be cut off.
-          <button type="button" class="btn quiet small" @click="musicDuration = lyricsNeed">Use {{ clock(lyricsNeed) }}</button>
+          <button type="button" class="btn quiet small" @click="musicDuration = lyricsNeed">设为 {{ clock(lyricsNeed) }}</button>
         </p>
-        <p v-else class="help">The model may end the song earlier.<template v-if="lyricsNeed"> The lyrics need about {{ clock(lyricsNeed) }}.</template></p>
+        <p v-else class="help">歌曲可能提前结束。<template v-if="lyricsNeed">歌词预计需要 {{ clock(lyricsNeed) }}。</template></p>
         <dl v-if="music" class="models">
-          <div><dt>Model</dt><dd class="mono" :title="music.models.unet">{{ shortModel(music.models.unet) }}</dd></div>
-          <div><dt>Sampler</dt><dd class="mono">{{ music.models.sampler }} · {{ music.models.steps }} steps · cfg {{ music.models.cfg }}</dd></div>
+          <div><dt>模型</dt><dd class="mono" :title="music.models.unet">{{ shortModel(music.models.unet) }}</dd></div>
+          <div><dt>采样器</dt><dd class="mono">{{ music.models.sampler }} · {{ music.models.steps }} steps · cfg {{ music.models.cfg }}</dd></div>
         </dl>
       </div>
 
-    <FormFooter v-model:seed="seed" :ready="ready" :submitting="submitting" :can-submit="canSubmit" :error="error" label="Generate music">
-      <span class="mono">≤ {{ musicLength }}</span><span class="muted">About {{ musicEstimate }} s</span>
+    <FormFooter v-model:seed="seed" :ready="ready" :submitting="submitting" :can-submit="canSubmit" :error="error" label="生成音乐">
+      <span class="mono">≤ {{ musicLength }}</span><span class="muted">预计约 {{ musicEstimate }} 秒</span>
     </FormFooter>
   </form>
 </template>

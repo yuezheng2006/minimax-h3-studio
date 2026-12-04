@@ -7,6 +7,7 @@ import { PhPlus, PhX } from '@phosphor-icons/vue'
 const items = defineModel({ type: Array, default: () => [] })
 const props = defineProps({ max: { type: Number, default: 6 }, video: Boolean, subjects: { type: Boolean, default: true }, first: { type: Number, default: 1 } })
 const kind = props.video ? 'video' : 'image'
+const mediaLabel = props.video ? '视频' : '图像'
 const noun = props.video ? 'Video' : 'Picture'
 
 const previews = ref({})
@@ -41,9 +42,9 @@ function remove(id) {
       <div class="thumb">
         <video v-if="video" :src="previews[it.id]" muted loop playsinline preload="metadata"
           @mouseenter="$event.target.play()" @mouseleave="$event.target.pause()" />
-        <img v-else :src="previews[it.id]" :alt="`Reference ${i + 1}`" />
+        <img v-else :src="previews[it.id]" :alt="`参考${mediaLabel} ${i + 1}`" />
         <span class="badge mono">{{ noun }} {{ i + 1 }}<template v-if="subjects"> · Subject {{ first + i }}</template></span>
-        <button type="button" class="btn icon remove" :aria-label="`Remove reference ${i + 1}`" @click="remove(it.id)">
+        <button type="button" class="btn icon remove" :aria-label="`移除参考${mediaLabel} ${i + 1}`" @click="remove(it.id)">
           <PhX :size="13" weight="bold" />
         </button>
       </div>
@@ -52,8 +53,8 @@ function remove(id) {
         v-model="it.desc"
         class="input desc"
         type="text"
-        :aria-label="`Subject description for reference ${noun.toLowerCase()} ${i + 1}`"
-        :placeholder="video ? 'What it shows, e.g. the jogging man on the beach' : 'Describe the subject'"
+        :aria-label="`参考${mediaLabel} ${i + 1} 的主体描述`"
+        :placeholder="video ? '描述画面，例如在海边跑步的人' : '描述主体'"
       />
     </div>
 
@@ -65,9 +66,9 @@ function remove(id) {
       @dragleave.prevent="dragging = false"
       @drop.prevent="dragging = false; add($event.dataTransfer.files)"
     >
-      <input type="file" :accept="`${kind}/*`" multiple class="sr-only" :aria-label="`Add reference ${kind}s`" @change="add($event.target.files); $event.target.value = ''" />
+      <input type="file" :accept="`${kind}/*`" multiple class="sr-only" :aria-label="`添加参考${mediaLabel}`" @change="add($event.target.files); $event.target.value = ''" />
       <PhPlus :size="20" />
-      <span>Add {{ kind }}s</span>
+      <span>添加{{ mediaLabel }}</span>
       <span class="count mono">{{ items.length }}/{{ max }}</span>
     </label>
   </div>
