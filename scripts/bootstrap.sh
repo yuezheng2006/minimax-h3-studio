@@ -2,6 +2,14 @@
 # Start the Studio setup page with a lightweight Python environment.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+# Match deploy.sh: optional repo-root .env (git-ignored) for H3_BACKEND / cloud keys.
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
 STATE_DIR=${H3_STATE_DIR:-$ROOT/.studio}
 PYTHON=$STATE_DIR/bootstrap/bin/python
 if ! "$PYTHON" -c 'import aiohttp; from PIL import Image' >/dev/null 2>&1; then
