@@ -60,11 +60,11 @@ onBeforeUnmount(close)
 <template>
   <div class="reuse">
     <button ref="button" type="button" class="btn small" :aria-expanded="open" @click="toggle">
-      <PhArrowCounterClockwise :size="14" />Reuse
+      <PhArrowCounterClockwise :size="14" />复用
     </button>
     <Teleport to="body">
-      <div v-if="open" ref="panel" class="reuse-menu" role="group" aria-label="Reuse options" :style="position">
-        <button type="button" class="btn small" @click="pick(false)">No seed</button>
+      <div v-if="open" ref="panel" class="reuse-menu" role="group" aria-label="复用选项" :style="position">
+        <button type="button" class="btn small" @click="pick(false)">不复用种子</button>
         <button
           type="button"
           class="btn small"

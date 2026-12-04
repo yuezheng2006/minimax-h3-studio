@@ -50,6 +50,11 @@ class ServerSettings:
     comfy_args: tuple = ("--enable-triton-backend", "--use-sage-attention")
     python: Path | None = None
     pip_index: str = ""
+    backend: str = "local"
+    cloud_api_key: str = ""
+    cloud_base_url: str = "https://api.minimax.io"
+    cloud_model: str = "MiniMax-H3"
+    cloud_timeout: int = 1800
 
     @classmethod
     def from_env(cls):
@@ -69,6 +74,14 @@ class ServerSettings:
             # Resolving a virtualenv's Python symlink would leave that environment.
             return target if executable else target.resolve()
 
+        backend = (os.environ.get("H3_BACKEND") or "local").strip().lower()
+        if backend not in ("local", "cloud"):
+            raise ValueError("H3_BACKEND must be 'local' or 'cloud'")
+        cloud_key = (
+            os.environ.get("H3_CLOUD_API_KEY")
+            or os.environ.get("MINIMAX_API_KEY")
+            or ""
+        ).strip()
         return cls(
             comfyui=path("comfyui", "H3_COMFYUI"),
             data=path("data", "H3_DATA", ROOT / "data"),
@@ -93,7 +106,17 @@ class ServerSettings:
                     )
                 )
             ),
+            backend=backend,
+            cloud_api_key=cloud_key,
+            # Default to MiniMax China API; override with api.minimax.io for the international platform.
+            cloud_base_url=(os.environ.get("H3_CLOUD_BASE_URL") or "https://api.minimax.cn").strip().rstrip("/"),
+            cloud_model=(os.environ.get("H3_CLOUD_MODEL") or "MiniMax-H3").strip(),
+            cloud_timeout=int(os.environ.get("H3_CLOUD_TIMEOUT", "1800")),
         )
+
+    @property
+    def is_cloud(self):
+        return self.backend == "cloud"
 
     @property
     def videos(self):

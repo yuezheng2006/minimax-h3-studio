@@ -38,16 +38,16 @@ function close() {
   <dialog ref="dialog" class="lightbox" :aria-label="alt || 'Picture preview'" @click.self="close">
     <div class="lightbox-shell" @click.self="close">
       <div class="lightbox-bar">
-        <span v-if="showLongPressHint" class="hint">Long-press image to save to Photos</span>
+        <span v-if="showLongPressHint" class="hint">长按图像以保存到照片</span>
         <div class="bar-actions">
-          <MediaShareButton :url="src" :filename="filename" mime="image/png" label="Save to Photos" />
+          <MediaShareButton :url="src" :filename="filename" mime="image/png" label="保存到照片" />
           <a class="btn small" :href="src" :download="filename">
-            <PhDownloadSimple :size="14" />Download
+            <PhDownloadSimple :size="14" />下载
           </a>
-          <a class="btn icon small" :href="src" target="_blank" rel="noopener" aria-label="Open original" title="Open original">
+          <a class="btn icon small" :href="src" target="_blank" rel="noopener" aria-label="打开原图" title="打开原图">
             <PhArrowSquareOut :size="14" />
           </a>
-          <button type="button" class="btn icon small" aria-label="Close" title="Close" @click="close">
+          <button type="button" class="btn icon small" aria-label="关闭" title="关闭" @click="close">
             <PhX :size="14" />
           </button>
         </div>

@@ -42,11 +42,11 @@ onUnmounted(() => clearTimeout(timer))
       </div>
       <dl class="file-locations">
         <div v-if="file.location">
-          <dt>Server path</dt>
+          <dt>服务器路径</dt>
           <dd><code class="mono">{{ file.location }}</code></dd>
         </div>
         <div v-if="file.download_url">
-          <dt>Download URL</dt>
+          <dt>下载地址</dt>
           <dd class="download-url">
             <code class="mono">{{ file.download_url }}</code>
             <button type="button" class="btn small" :aria-label="`Copy download URL for ${file.name}`" @click="copyUrl(file, $event)">
@@ -57,7 +57,7 @@ onUnmounted(() => clearTimeout(timer))
       </dl>
     </div>
     <div v-for="runtime in runtimes" :key="runtime" class="model-file">
-      <span>Runtime location</span>
+      <span>运行时位置</span>
       <code class="mono runtime">{{ runtime }}</code>
     </div>
   </div>

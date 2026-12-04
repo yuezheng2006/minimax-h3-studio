@@ -43,7 +43,7 @@ defineExpose({ ask })
       </div>
     </div>
     <footer>
-      <button ref="cancelBtn" type="button" class="btn" @click="close(false)">Cancel</button>
+      <button ref="cancelBtn" type="button" class="btn" @click="close(false)">取消</button>
       <button type="button" class="btn destructive" @click="close(true)">{{ opts.confirmLabel || 'Delete' }}</button>
     </footer>
   </dialog>

@@ -12,7 +12,7 @@ const draft = useDraft(`speech.${props.audioModel}`, { text: '', speechMode: 'ge
 const { text, speechMode, instruction, language, voice, referenceText, omniAttributes } = toRefs(draft)
 const reference = ref(null)
 const { seed, submitting, error, send } = useJobSubmission(emit)
-const modes = { generate: 'Generate', clone: 'Clone voice', design: 'Voice design' }
+const modes = { generate: '生成', clone: '克隆声音', design: '声音设计' }
 const effectiveInstruction = computed(() => props.audioModel === 'qwen3_tts' && speechMode.value === 'clone' ? '' : props.audioModel === 'omnivoice' ? Object.values(omniAttributes.value).filter(Boolean).join(', ') : instruction.value)
 const canSubmit = computed(() => props.ready && !submitting.value && text.value.trim() && (speechMode.value !== 'clone' || reference.value) && (speechMode.value !== 'design' || effectiveInstruction.value.trim()))
 function submit() {
@@ -35,53 +35,53 @@ defineExpose({ reuse, useAsVoice })
 </script>
 <template>
   <form class="generation-form" @submit.prevent="submit">
-    <div class="field"><span class="field-label">Task</span><div class="chips"><button v-for="m in choice?.modes || []" :key="m" type="button" class="chip" :class="{ on: speechMode === m }" :aria-pressed="speechMode === m" @click="speechMode = m">{{ modes[m] }}</button></div></div>
+    <div class="field"><span class="field-label">任务</span><div class="chips"><button v-for="m in choice?.modes || []" :key="m" type="button" class="chip" :class="{ on: speechMode === m }" :aria-pressed="speechMode === m" @click="speechMode = m">{{ modes[m] }}</button></div></div>
     <div v-if="speechMode === 'clone'" class="field composer-attachment">
-      <span class="field-label">Voice reference<span class="aside">Up to 30 seconds</span></span>
-      <AudioUpload v-model="reference" label="Voice reference file" />
+      <span class="field-label">参考声音<span class="aside">最长 30 秒</span></span>
+      <AudioUpload v-model="reference" label="参考声音文件" />
       <div class="field-head composer-detail">
-        <label for="voice-reference-text" class="field-label">Reference transcript<span class="aside">Optional</span></label>
+        <label for="voice-reference-text" class="field-label">参考录音文稿<span class="aside">可选</span></label>
         <VoiceInputButton
           :id="`speech-${audioModel}-ref-text`"
-          label="Reference transcript"
+          label="参考录音文稿"
           compact
           @result="(t) => { referenceText = t }"
         />
       </div>
-      <textarea id="voice-reference-text" v-model="referenceText" class="textarea composer-detail" rows="3" placeholder="The exact words spoken in the reference recording" />
-      <p class="help">Use one clear speaker with little background noise.<template v-if="audioModel === 'qwen3_tts'"> Without a transcript, Qwen uses the speaker embedding only.</template></p>
+      <textarea id="voice-reference-text" v-model="referenceText" class="textarea composer-detail" rows="3" placeholder="输入参考录音中的原话" />
+      <p class="help">请使用背景噪音较少的单人清晰录音。<template v-if="audioModel === 'qwen3_tts'">若不提供文稿，Qwen 仅使用说话人特征。</template></p>
     </div>
     <div v-if="audioModel !== 'qwen3_tts' || speechMode !== 'clone'" class="field" :class="{ 'composer-attachment': speechMode === 'design' }">
       <div class="field-head">
-        <label for="speech-instruction" class="field-label">{{ speechMode === 'design' ? 'Describe the voice' : 'Delivery / style' }}<span v-if="speechMode !== 'design'" class="aside">Optional</span></label>
+        <label for="speech-instruction" class="field-label">{{ speechMode === 'design' ? '描述声音' : '表达方式或风格' }}<span v-if="speechMode !== 'design'" class="aside">可选</span></label>
         <VoiceInputButton
           v-if="audioModel !== 'omnivoice'"
           :id="`speech-${audioModel}-instruction`"
-          :label="speechMode === 'design' ? 'Describe the voice' : 'Delivery / style'"
+          :label="speechMode === 'design' ? '描述声音' : '表达方式或风格'"
           compact
           @result="(t) => { instruction = t }"
         />
       </div>
-      <div v-if="audioModel === 'omnivoice'" class="voice-attributes"><label v-for="group in speech?.instruction_groups || []" :key="group.id" class="field-label">{{ group.label }}<select v-model="omniAttributes[group.id]" class="input"><option :value="undefined">Auto</option><option v-for="v in group.values" :key="v" :value="v">{{ v }}</option></select></label></div>
-      <textarea v-else id="speech-instruction" v-model="instruction" class="textarea" rows="3" placeholder="A warm adult female voice, clear Mandarin, gentle and unhurried, with a natural smile." />
-      <p v-if="audioModel === 'voxcpm2'" class="help">Voice descriptions are applied using VoxCPM2’s native style prompt.</p>
+      <div v-if="audioModel === 'omnivoice'" class="voice-attributes"><label v-for="group in speech?.instruction_groups || []" :key="group.id" class="field-label">{{ group.label }}<select v-model="omniAttributes[group.id]" class="input"><option :value="undefined">自动</option><option v-for="v in group.values" :key="v" :value="v">{{ v }}</option></select></label></div>
+      <textarea v-else id="speech-instruction" v-model="instruction" class="textarea" rows="3" placeholder="温暖的成年女声，普通话清晰，语速舒缓，带自然笑意。" />
+      <p v-if="audioModel === 'voxcpm2'" class="help">音色描述会作为 VoxCPM2 的风格提示。</p>
     </div>
-    <div v-if="speechMode === 'generate' && choice?.voices?.length" class="field"><label for="speech-voice" class="field-label">Voice preset</label><select id="speech-voice" v-model="voice" class="input"><option v-for="v in choice.voices" :key="v" :value="v">{{ v }}</option></select></div>
+    <div v-if="speechMode === 'generate' && choice?.voices?.length" class="field"><label for="speech-voice" class="field-label">声音预设</label><select id="speech-voice" v-model="voice" class="input"><option v-for="v in choice.voices" :key="v" :value="v">{{ v }}</option></select></div>
     <div class="field composer-primary">
       <div class="field-head">
-        <label for="speech-text" class="field-label">Text to speak<span class="aside mono">{{ text.length }}/4000</span></label>
+        <label for="speech-text" class="field-label">朗读文本<span class="aside mono">{{ text.length }}/4000</span></label>
         <VoiceInputButton
           :id="`speech-${audioModel}-text`"
-          label="Text to speak"
+          label="朗读文本"
           @result="(t) => { text = t }"
         />
       </div>
       <SavedPromptBar category="speech" @pick="(item) => { text = item.prompt }" />
-      <textarea id="speech-text" v-model="text" class="textarea" rows="8" maxlength="4000" data-composer-prompt enterkeyhint="send" placeholder="A gentle spring breeze carries cherry blossoms through the air. Wishing you a wonderful day." />
+      <textarea id="speech-text" v-model="text" class="textarea" rows="8" maxlength="4000" data-composer-prompt enterkeyhint="send" placeholder="春风轻轻吹过，樱花在空中飞舞。祝你今天愉快。" />
     </div>
-    <div v-if="choice?.language" class="field"><label for="speech-language" class="field-label">Language</label><template v-if="audioModel === 'omnivoice'"><input id="speech-language" v-model="language" class="input" list="speech-languages" placeholder="auto, ISO code or language name" /><datalist id="speech-languages"><option v-for="(label, id) in speech?.languages" :key="id" :value="id">{{ label }}</option></datalist></template><select v-else id="speech-language" v-model="language" class="input"><option v-for="(label, id) in speech?.languages" :key="id" :value="id">{{ label }}</option></select></div>
+    <div v-if="choice?.language" class="field"><label for="speech-language" class="field-label">语言</label><template v-if="audioModel === 'omnivoice'"><input id="speech-language" v-model="language" class="input" list="speech-languages" placeholder="自动识别、ISO 代码或语言名称" /><datalist id="speech-languages"><option v-for="(label, id) in speech?.languages" :key="id" :value="id">{{ label }}</option></datalist></template><select v-else id="speech-language" v-model="language" class="input"><option v-for="(label, id) in speech?.languages" :key="id" :value="id">{{ label }}</option></select></div>
     <p class="help">{{ choice?.label }} · audio.cpp · CUDA · WAV output</p>
-    <FormFooter v-model:seed="seed" :ready="ready" :submitting="submitting" :can-submit="!!canSubmit" :error="error" :label="speechMode === 'clone' ? 'Generate cloned speech' : speechMode === 'design' ? 'Generate designed voice' : 'Generate speech'"><span>{{ modes[speechMode] }}</span><span class="muted">Native CUDA runtime</span></FormFooter>
+    <FormFooter v-model:seed="seed" :ready="ready" :submitting="submitting" :can-submit="!!canSubmit" :error="error" :label="speechMode === 'clone' ? '生成克隆语音' : speechMode === 'design' ? '生成设计语音' : '生成语音'"><span>{{ modes[speechMode] }}</span><span class="muted">本地 CUDA 运行时</span></FormFooter>
   </form>
 </template>
 

@@ -58,23 +58,23 @@ defineExpose({ open })
   <dialog ref="dialog" class="save-dialog" aria-labelledby="save-prompt-title" @click.self="close">
     <form class="save-form" @submit.prevent="submit">
       <div class="save-head">
-        <h2 id="save-prompt-title">Save prompt</h2>
+        <h2 id="save-prompt-title">保存提示词</h2>
         <span class="cat-pill">{{ CATEGORY_LABELS[category] || category }}</span>
       </div>
       <label class="field">
-        <span class="field-label">Name</span>
+        <span class="field-label">名称</span>
         <input
           ref="nameInput"
           v-model="name"
           class="input"
           type="text"
           maxlength="48"
-          placeholder="Short label for quick fill"
+          placeholder="用于快速填充的简短名称"
           @input="error = ''"
         />
       </label>
       <label class="field">
-        <span class="field-label">Prompt</span>
+        <span class="field-label">提示词</span>
         <textarea
           v-model="promptText"
           class="textarea"
@@ -84,14 +84,14 @@ defineExpose({ open })
         />
       </label>
       <label v-if="category === 'music' && lyrics" class="field">
-        <span class="field-label">Lyrics</span>
+        <span class="field-label">歌词</span>
         <textarea v-model="lyrics" class="textarea mono" rows="3" spellcheck="false" />
       </label>
       <p v-if="error" class="save-error" role="alert">{{ error }}</p>
       <div class="save-actions">
-        <button type="button" class="btn" @click="close">Cancel</button>
+        <button type="button" class="btn" @click="close">取消</button>
         <button type="submit" class="btn primary">
-          <PhBookmarkSimple :size="15" weight="fill" />Save
+          <PhBookmarkSimple :size="15" weight="fill" />保存
         </button>
       </div>
     </form>

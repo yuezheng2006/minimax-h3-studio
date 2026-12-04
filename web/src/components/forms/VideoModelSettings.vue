@@ -11,7 +11,7 @@ const emit = defineEmits(['pick-group'])
 </script>
 <template>
     <div class="field">
-      <span class="field-label">Resolution</span>
+      <span class="field-label">分辨率</span>
       <div class="presets">
         <button
           v-for="r in resolutions"
@@ -29,7 +29,7 @@ const emit = defineEmits(['pick-group'])
     </div>
 
     <div class="field">
-      <span class="field-label">Model<span class="aside">The base model follows the mode</span></span>
+      <span class="field-label">模型<span class="aside">基础模型随模式选择</span></span>
       <div class="presets groups">
         <button
           v-for="g in groupOptions"
@@ -41,10 +41,10 @@ const emit = defineEmits(['pick-group'])
           @click="emit('pick-group', g.id)"
         >
           <span class="preset-name">{{ g.label }}</span>
-          <span class="preset-meta mono">{{ g.lora ? 'base + LoRA' : 'distilled, no LoRA' }}</span>
+          <span class="preset-meta mono">{{ g.lora ? '基础模型 + LoRA' : '蒸馏模型，无 LoRA' }}</span>
         </button>
       </div>
-      <div class="loras" role="radiogroup" :aria-label="group === 'h3' ? 'LoRA' : 'Model'">
+      <div class="loras" role="radiogroup" :aria-label="group === 'h3' ? 'LoRA' : '模型'">
         <button
           v-for="l in loraOptions"
           :key="l.id"
@@ -55,12 +55,12 @@ const emit = defineEmits(['pick-group'])
           :aria-checked="lora === l.id"
           @click="lora = l.id"
         >
-          <span class="lora-name">{{ l.label }}<span v-if="l.id === recommended" class="pill">Recommended</span></span>
+          <span class="lora-name">{{ l.label }}<span v-if="l.id === recommended" class="pill">推荐</span></span>
           <span class="lora-meta mono">{{ l.steps }} steps</span>
         </button>
       </div>
       <div v-if="currentLora?.models.lora" class="strength">
-        <label for="strength" class="section-label">LoRA strength</label>
+        <label for="strength" class="section-label">LoRA 强度</label>
         <input
           id="strength"
           v-model.number="strength"
@@ -70,10 +70,10 @@ const emit = defineEmits(['pick-group'])
           step="0.05"
         />
         <span class="mono strength-value">{{ strength.toFixed(2) }}</span>
-        <button v-if="strength !== 1" type="button" class="btn quiet small" @click="strength = 1">Reset</button>
+        <button v-if="strength !== 1" type="button" class="btn quiet small" @click="strength = 1">重置</button>
       </div>
       <div v-if="samplerChoosable" class="sampler">
-        <span class="section-label">Sampler</span>
+        <span class="section-label">采样器</span>
         <div class="chips">
           <button
             v-for="s in samplers"
@@ -87,13 +87,13 @@ const emit = defineEmits(['pick-group'])
         </div>
       </div>
       <dl v-if="currentLora" class="models">
-        <div><dt>Base</dt><dd class="mono" :title="currentLora.models.unet">{{ shortModel(currentLora.models.unet) }}</dd></div>
+        <div><dt>基础模型</dt><dd class="mono" :title="currentLora.models.unet">{{ shortModel(currentLora.models.unet) }}</dd></div>
         <div v-if="currentLora.models.lora"><dt>LoRA</dt><dd class="mono" :title="currentLora.models.lora">{{ shortModel(currentLora.models.lora) }} × {{ strength.toFixed(2) }}</dd></div>
         <div>
-          <dt>Sampler</dt>
+          <dt>采样器</dt>
           <dd class="mono">{{ effectiveSampler }} · {{ currentLora.steps }} steps · shift {{ currentLora.models.shift_video }}/{{ currentLora.models.shift_audio }}</dd>
         </div>
-        <div v-if="currentLora.models.attention"><dt>Attn</dt><dd class="mono">{{ currentLora.models.attention }}</dd></div>
+        <div v-if="currentLora.models.attention"><dt>注意力</dt><dd class="mono">{{ currentLora.models.attention }}</dd></div>
       </dl>
     </div>
 
