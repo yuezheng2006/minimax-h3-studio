@@ -33,10 +33,12 @@ class StudioEnvironment:
         self.worker = worker
         self.boot_issue = boot_issue
         self.tls_error = None
-        if not self.boot_issue and not (
-            settings.comfyui and (settings.comfyui / "main.py").is_file()
-        ):
-            self.boot_issue = "ComfyUI is missing from the Studio image. Rebuild the container."
+        if not self.boot_issue:
+            if settings.is_cloud:
+                if not settings.cloud_api_key:
+                    self.boot_issue = "Set H3_CLOUD_API_KEY or MINIMAX_API_KEY for the cloud backend."
+            elif not (settings.comfyui and (settings.comfyui / "main.py").is_file()):
+                self.boot_issue = "ComfyUI is missing from the Studio image. Rebuild the container."
         if self.boot_issue:
             worker.state = "setup"
 
@@ -52,8 +54,12 @@ class StudioEnvironment:
         try:
             self.worker.engine.bootstrap()
         except (Exception, SystemExit):
-            log.exception("ComfyUI initialization failed")
-            self.boot_issue = "The GPU runtime could not start. Check the container's GPU access and logs."
+            log.exception("Studio backend initialization failed")
+            self.boot_issue = (
+                "The cloud backend could not start. Check the server logs."
+                if self.settings.is_cloud
+                else "The GPU runtime could not start. Check the container's GPU access and logs."
+            )
             self.worker.state = "setup"
         else:
             self.worker.start()
@@ -74,6 +80,8 @@ class StudioEnvironment:
         return {
             "setup_required": self.setup_required,
             "state": self.worker.state,
+            "backend": settings.backend,
+            "cloud_model": settings.cloud_model if settings.is_cloud else None,
             "issue": (
                 self.boot_issue or "The GPU runtime could not start. Check the container logs."
             ) if self.setup_required else None,

@@ -9,6 +9,9 @@ def bad_request(message):
 
 
 def check_models(request, **job):
+    settings = request.app.get("settings")
+    if settings is not None and getattr(settings, "is_cloud", False):
+        return
     manager = request.app["models"]
     if manager is not None and (key := job_bundle(job)):
         manager.require(key)

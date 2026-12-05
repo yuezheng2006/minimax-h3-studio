@@ -105,16 +105,16 @@ const now = ref(Date.now())
 let clock = null
 
 const status = computed(() => {
-  if (offline.value) return { text: 'Server unreachable', tone: 'bad' }
+  if (offline.value) return { text: '服务器无法连接', tone: 'bad' }
   const h = health.value
-  if (!h) return { text: 'Connecting', tone: '' }
-  if (h.setup_required) return { text: 'Environment issue', tone: 'bad' }
-  if (h.state === 'loading') return { text: 'Starting engine', tone: 'busy' }
-  if (h.state === 'error') return { text: 'Models failed to load', tone: 'bad' }
-  if (h.running) return { text: h.queued ? `Generating, ${h.queued} queued` : 'Generating', tone: 'busy' }
-  if (h.dictating) return { text: 'Recognizing speech', tone: 'busy' }
-  if (!h.unet) return { text: h.loaded_models?.length ? `Idle · ${h.loaded_models.join(', ')}` : 'Idle · models unloaded', tone: 'idle' }
-  return { text: h.family === 'ref2va' ? 'Idle · reference model' : 'Idle', tone: 'idle' }
+  if (!h) return { text: '正在连接', tone: '' }
+  if (h.setup_required) return { text: '环境异常', tone: 'bad' }
+  if (h.state === 'loading') return { text: '正在启动引擎', tone: 'busy' }
+  if (h.state === 'error') return { text: '模型加载失败', tone: 'bad' }
+  if (h.running) return { text: h.queued ? `生成中 · ${h.queued} 项排队` : '生成中', tone: 'busy' }
+  if (h.dictating) return { text: '正在识别语音', tone: 'busy' }
+  if (!h.unet) return { text: h.loaded_models?.length ? `空闲 · ${h.loaded_models.join(', ')}` : '空闲 · 模型未加载', tone: 'idle' }
+  return { text: h.family === 'ref2va' ? '空闲 · 参考模型' : '空闲', tone: 'idle' }
 })
 
 async function cancel(job) {
@@ -122,16 +122,16 @@ async function cancel(job) {
   refresh()
 }
 
-const OUTPUT = { tts: 'speech', asr: 'transcript', i23d: '3D model', t2i: 'picture', i2i: 'picture', t2m: 'song', cover: 'cover', audio_edit: 'edited audio' }
+const OUTPUT = { tts: '语音', asr: '转写结果', i23d: '3D 模型', t2i: '图像', i2i: '图像', t2m: '歌曲', cover: '翻唱', audio_edit: '编辑后的音频' }
 
 async function remove(job) {
   const scene = job.prompt.match(/(?:integrated_multimodal_description|detailed_description):\s*([\s\S]*?)(\n\s*\n|$)/)
   const ok = await confirmer.value.ask({
-    title: 'Delete this job?',
+    title: '删除此任务？',
     detail: (scene ? scene[1] : job.prompt).replace(/^\s*\[Shot \d+\]\s*/, '').trim(),
-    message: `The ${OUTPUT[job.mode] || 'video'} and its uploaded inputs are removed from the server. This cannot be undone.`,
+    message: `将从服务器删除${OUTPUT[job.mode] || '视频'}及上传的素材。此操作无法撤销。`,
     image: job.thumb_url,
-    confirmLabel: 'Delete',
+    confirmLabel: '删除',
   })
   if (!ok) return
   await api.remove(job.id)
@@ -295,10 +295,10 @@ onUnmounted(() => {
         <span class="composer-tool-name">{{ toolLabel }}</span>
         <button class="btn settings-toggle" type="button" :aria-expanded="settingsOpen" aria-controls="generation-settings" @click="toggleSettings">
           <PhSlidersHorizontal :size="16" />
-          {{ settingsOpen ? 'Hide settings' : 'Settings' }}
+          {{ settingsOpen ? '收起设置' : '设置' }}
         </button>
       </div>
-      <div id="generation-settings" ref="composerScroll" class="composer-scroll" :class="{ 'is-expanded': settingsOpen }" tabindex="0" aria-label="Generation settings" @keydown.enter="submitPrompt">
+      <div id="generation-settings" ref="composerScroll" class="composer-scroll" :class="{ 'is-expanded': settingsOpen }" tabindex="0" aria-label="生成设置" @keydown.enter="submitPrompt">
       <GenerateForm
         ref="form"
         v-model:mode="mode"
@@ -322,20 +322,20 @@ onUnmounted(() => {
         @created="submitted"
       />
       <details v-if="health?.load_error" class="load-error">
-        <summary>Model loading error</summary>
+        <summary>模型加载错误</summary>
         <pre>{{ health.load_error }}</pre>
       </details>
       </div>
     </aside>
 
-    <section v-show="!utilityPage" ref="dailies" class="dailies" :aria-label="`${history.label} history`" @scroll.passive="onHistoryScroll" tabindex="0">
+    <section v-show="!utilityPage" ref="dailies" class="dailies" :aria-label="`${history.label}历史`" @scroll.passive="onHistoryScroll" tabindex="0">
       <h1 class="title">{{ history.label }}<span v-if="total" class="count mono">{{ total }}</span></h1>
       <p v-if="upscaleError" class="error" role="alert">
         {{ upscaleError.message }}
-        <a v-if="upscaleError.url" :href="upscaleError.url" @click="navigate">Open Models</a>
+        <a v-if="upscaleError.url" :href="upscaleError.url" @click="navigate">打开模型页</a>
       </p>
       <button v-if="canLoadEarlier" class="btn quiet earlier" type="button" :disabled="loadingEarlier" @click="loadEarlier">
-        {{ loadingEarlier ? 'Loading earlier results…' : earlierError ? 'Retry loading earlier results' : 'Load earlier results' }}
+        {{ loadingEarlier ? '正在加载更早的结果…' : earlierError ? '重试加载更早的结果' : '加载更早的结果' }}
       </button>
 
       <div v-if="jobs === null" class="grid">
@@ -365,10 +365,10 @@ onUnmounted(() => {
           @upscale="upscaleJob"
         />
       </div>
-      <div v-if="pendingHere" class="submission-placeholder" role="status">Submitting…</div>
+      <div v-if="pendingHere" class="submission-placeholder" role="status">正在提交…</div>
 
-      <nav v-if="!compact && pages > 1" class="pager mono" aria-label="Pages">
-        <button class="btn icon small" :disabled="page === 1" aria-label="Previous page" @click="goTo(page - 1)">
+      <nav v-if="!compact && pages > 1" class="pager mono" aria-label="分页">
+        <button class="btn icon small" :disabled="page === 1" aria-label="上一页" @click="goTo(page - 1)">
           <PhCaretLeft :size="14" />
         </button>
         <template v-for="(p, i) in pageList" :key="p ?? `gap${i}`">
@@ -377,7 +377,7 @@ onUnmounted(() => {
             {{ p }}
           </button>
         </template>
-        <button class="btn icon small" :disabled="page === pages" aria-label="Next page" @click="goTo(page + 1)">
+        <button class="btn icon small" :disabled="page === pages" aria-label="下一页" @click="goTo(page + 1)">
           <PhCaretRight :size="14" />
         </button>
       </nav>

@@ -48,6 +48,11 @@ class ServerSettings:
     audio_tools_dir: Path | None = None
     comfy_args: tuple = ("--enable-triton-backend", "--use-sage-attention")
     sqlite_dir: Path | None = None
+    backend: str = "local"
+    cloud_api_key: str = ""
+    cloud_base_url: str = "https://api.minimax.io"
+    cloud_model: str = "MiniMax-H3"
+    cloud_timeout: int = 1800
 
     @classmethod
     def from_env(cls):
@@ -55,6 +60,14 @@ class ServerSettings:
             raw = os.environ.get(variable) or default
             return Path(raw).expanduser().resolve() if raw else None
 
+        backend = (os.environ.get("H3_BACKEND") or "local").strip().lower()
+        if backend not in ("local", "cloud"):
+            raise ValueError("H3_BACKEND must be 'local' or 'cloud'")
+        cloud_key = (
+            os.environ.get("H3_CLOUD_API_KEY")
+            or os.environ.get("MINIMAX_API_KEY")
+            or ""
+        ).strip()
         return cls(
             comfyui=path("H3_COMFYUI"),
             data=path("H3_DATA", ROOT / "data"),
@@ -78,7 +91,17 @@ class ServerSettings:
                     )
                 )
             ),
+            backend=backend,
+            cloud_api_key=cloud_key,
+            # Default to MiniMax China API; override with api.minimax.io for the international platform.
+            cloud_base_url=(os.environ.get("H3_CLOUD_BASE_URL") or "https://api.minimax.cn").strip().rstrip("/"),
+            cloud_model=(os.environ.get("H3_CLOUD_MODEL") or "MiniMax-H3").strip(),
+            cloud_timeout=int(os.environ.get("H3_CLOUD_TIMEOUT", "1800")),
         )
+
+    @property
+    def is_cloud(self):
+        return self.backend == "cloud"
 
     @property
     def database(self):

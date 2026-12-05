@@ -14,13 +14,13 @@ async function open() {
 </script>
 <template>
   <div class="model-preview">
-    <model-viewer v-if="opened" :src="src" alt="Generated 3D model. Drag to rotate; scroll to zoom." camera-controls touch-action="pan-y" shadow-intensity="1" @load="loading = false" @error="error = 'Unable to preview this model. Download the GLB to inspect it.'; loading = false" />
+    <model-viewer v-if="opened" :src="src" alt="生成的 3D 模型。拖动旋转，滚动缩放。" camera-controls touch-action="pan-y" shadow-intensity="1" @load="loading = false" @error="error = '无法预览此模型，可下载 GLB 文件查看。'; loading = false" />
     <button v-else class="open-preview" :disabled="loading" @click="open">
-      <img v-if="poster" :src="poster" alt="Source object" loading="lazy" />
+      <img v-if="poster" :src="poster" alt="原始物体" loading="lazy" />
       <span><PhCube :size="20" />{{ loading ? 'Loading viewer…' : 'Explore in 3D' }}</span>
     </button>
-    <span v-if="opened && loading" class="hint">Loading model…</span>
-    <span v-if="opened && !loading && !error" class="hint">Drag to rotate · Scroll to zoom</span>
+    <span v-if="opened && loading" class="hint">正在加载模型…</span>
+    <span v-if="opened && !loading && !error" class="hint">拖动旋转 · 滚动缩放</span>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </div>
 </template>

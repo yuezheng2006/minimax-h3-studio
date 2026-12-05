@@ -6,7 +6,7 @@ import { bytes, organizeModels, progress } from '../modelInventory'
 import ModelFileList from './ModelFileList.vue'
 
 const props = defineProps({ selected: String })
-const sourceLabels = { 'hf-mirror': 'HF Mirror', huggingface: 'Hugging Face (official)' }
+const sourceLabels = { 'hf-mirror': 'HF 镜像', huggingface: 'Hugging Face（官方）' }
 const source = ref('hf-mirror')
 try {
   if (localStorage.getItem('h3.hfSource') === 'huggingface') source.value = 'huggingface'
@@ -21,9 +21,10 @@ const expanded = ref({})
 const sharedOpen = ref(false)
 const sharedSection = ref(null)
 const expandedFamilies = ref({})
+const categoryLabels = { Video: '视频', Upscaling: '放大', Image: '图像', 'Music and audio editing': '音乐与音频编辑', Speech: '语音', Transcription: '转写' }
 const states = {
-  ready: 'Ready', missing: 'Missing', queued: 'Queued', downloading: 'Downloading',
-  pausing: 'Pausing', paused: 'Paused', failed: 'Failed', unavailable: 'Unavailable',
+  ready: '就绪', missing: '缺失', queued: '排队中', downloading: '下载中',
+  pausing: '正在暂停', paused: '已暂停', failed: '失败', unavailable: '不可用',
 }
 const active = new Set(['queued', 'downloading', 'pausing'])
 const inventory = computed(() => organizeModels(models.value ?? []))
@@ -117,63 +118,63 @@ onUnmounted(() => {
 })
 
 function buttonText(model) {
-  if (model.status === 'paused') return 'Resume'
-  if (model.status === 'failed') return 'Retry'
-  return model.status === 'missing' && model.files.some((file) => !file.ready && file.downloaded > 0) ? 'Resume' : 'Download'
+  if (model.status === 'paused') return '继续下载'
+  if (model.status === 'failed') return '重试'
+  return model.status === 'missing' && model.files.some((file) => !file.ready && file.downloaded > 0) ? '继续下载' : '下载'
 }
 </script>
 
 <template>
   <section class="model-inventory" aria-labelledby="models-title">
     <header class="inventory-heading">
-      <h1 id="models-title">Models</h1>
-      <p>Download the models you want to use. Ready models stay available while downloads run.</p>
-      <div v-if="storageTotal != null" class="storage-summary" aria-label="Model storage on disk">
-        <span>Model storage on disk</span>
+      <h1 id="models-title">模型</h1>
+      <p>下载所需模型。下载期间仍可使用就绪的模型。</p>
+      <div v-if="storageTotal != null" class="storage-summary" aria-label="模型磁盘占用">
+        <span>模型磁盘占用</span>
         <strong class="mono">{{ bytes(storageTotal) }}</strong>
-        <span v-if="storage.partial_bytes" class="storage-detail">Includes {{ bytes(storage.partial_bytes) }} in partial downloads</span>
+        <span v-if="storage.partial_bytes" class="storage-detail">含 {{ bytes(storage.partial_bytes) }} 未完成下载</span>
       </div>
       <label class="source-picker">
-        <span>Hugging Face source</span>
+        <span>Hugging Face 来源</span>
         <select v-model="source" class="input">
           <option v-for="(label, id) in sourceLabels" :key="id" :value="id">{{ label }}</option>
         </select>
       </label>
       <div v-if="models?.length" class="inventory-tools">
-        <div class="filters" aria-label="Filter models">
-          <button v-for="[id, label] in [['all', 'All models'], ['missing', 'Not ready'], ['downloads', 'Downloads']]"
+        <div class="filters" aria-label="筛选模型">
+          <button v-for="[id, label] in [['all', '全部模型'], ['missing', '未就绪'], ['downloads', '下载任务']]"
             :key="id" type="button" class="btn small" :aria-pressed="filter === id" @click="filter = id">{{ label }}</button>
         </div>
-        <span class="counts mono">{{ installed }} / {{ inventory.families.length }} ready<span v-if="downloading"> · {{ downloading }} active</span></span>
+        <span class="counts mono">{{ installed }} / {{ inventory.families.length }} 已就绪<span v-if="downloading"> · {{ downloading }} 项进行中</span></span>
       </div>
     </header>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <p v-else-if="models === null" class="muted">Loading models…</p>
-    <p v-else-if="!models.length" class="muted">Model management is unavailable on this server.</p>
-    <p v-else-if="!groups.length" class="muted">{{ filter === 'downloads' ? 'No downloads to show.' : 'All models are ready.' }}</p>
+    <p v-else-if="models === null" class="muted">正在加载模型…</p>
+    <p v-else-if="!models.length" class="muted">此服务器未启用模型管理。</p>
+    <p v-else-if="!groups.length" class="muted">{{ filter === 'downloads' ? '暂无下载任务。' : '所有模型均已就绪。' }}</p>
 
     <details v-if="inventory.sharedFiles.length || inventory.sharedRuntimes.length" id="shared-dependencies" ref="sharedSection" class="model shared-section"
       :open="sharedOpen || undefined" @toggle="sharedOpen = $event.target.open">
       <summary>
-        <strong>Shared dependencies</strong>
-        <span v-if="inventory.sharedFiles.length" class="mono counts">{{ shared.ready }}/{{ inventory.sharedFiles.length }} files ready<span v-if="shared.total"> · {{ bytes(shared.total) }}</span></span>
+        <strong>共享依赖</strong>
+        <span v-if="inventory.sharedFiles.length" class="mono counts">{{ shared.ready }}/{{ inventory.sharedFiles.length }} 个文件已就绪<span v-if="shared.total"> · {{ bytes(shared.total) }}</span></span>
       </summary>
-      <p>Studio downloads the shared files required by the model you choose.</p>
+      <p>Studio 会下载所选模型需要的共享文件。</p>
       <ModelFileList :files="inventory.sharedFiles" :runtimes="inventory.sharedRuntimes" />
     </details>
 
     <section v-for="[category, families] in groups" :key="category" class="model-group">
-      <h2>{{ category }}</h2>
+      <h2>{{ categoryLabels[category] || category }}</h2>
       <article v-for="family in families" :key="family.id" class="model" :class="{ selected: family.variants.some((model) => selected === model.id) }">
         <div v-if="family.variants.length > 1" class="family-heading">
           <div>
             <h3>{{ family.title }}</h3>
-            <span class="counts mono">{{ family.ready }} / {{ family.variants.length }} variants ready</span>
+            <span class="counts mono">{{ family.ready }} / {{ family.variants.length }} 个版本已就绪</span>
           </div>
           <button v-if="filter === 'all'" class="btn small" type="button"
             :aria-expanded="family.open" :aria-controls="`variants-${family.id}`"
-            :aria-label="`Variants for ${family.title}`" @click="expandedFamilies[family.id] = !family.open">
-            Variants
+            :aria-label="`${family.title} 的版本`" @click="expandedFamilies[family.id] = !family.open">
+            版本
           </button>
         </div>
         <div v-show="family.variants.length === 1 || filter !== 'all' || family.open" :id="`variants-${family.id}`"
@@ -185,13 +186,13 @@ function buttonText(model) {
                   <component :is="family.variants.length > 1 ? 'h4' : 'h3'">{{ model.label }}</component>
                   <div class="model-status">
                     <span class="state" :class="model.status">{{ states[model.status] }}</span>
-                    <span class="mono">{{ model.ownTransfer.ready }}/{{ model.ownFiles.length }} files<span v-if="model.ownTransfer.total"> · {{ bytes(model.ownTransfer.total) }}</span></span>
+                    <span class="mono">{{ model.ownTransfer.ready }}/{{ model.ownFiles.length }} 个文件<span v-if="model.ownTransfer.total"> · {{ bytes(model.ownTransfer.total) }}</span></span>
                   </div>
                 </div>
                 <button v-if="model.status === 'queued' || model.status === 'downloading'" type="button" class="btn small"
-                  :aria-label="`Pause ${family.variants.length > 1 ? family.title + ' ' : ''}${model.label}`"
+                  :aria-label="`暂停 ${family.variants.length > 1 ? family.title + ' ' : ''}${model.label}`"
                   :disabled="requests[model.id]?.busy" @click="change(model, api.pauseModel)">
-                  <PhPause :size="15" /> Pause
+                  <PhPause :size="15" /> 暂停
                 </button>
                 <button v-else-if="['missing', 'paused', 'failed'].includes(model.status)" type="button" class="btn small download"
                   :aria-label="`${buttonText(model)} ${family.variants.length > 1 ? family.title + ' ' : ''}${model.label}`"
@@ -202,7 +203,7 @@ function buttonText(model) {
               <div v-if="active.has(model.status) || (model.status !== 'ready' && model.files.some((file) => !file.ready && file.downloaded))" class="transfer">
                 <progress v-if="model.status === 'downloading' || model.status === 'pausing' || model.transfer.total"
                   :value="model.transfer.total ? Math.min(model.transfer.done, model.transfer.total) : undefined"
-                  :max="model.transfer.total || 1" :aria-label="`${model.label} download progress`" />
+                  :max="model.transfer.total || 1" :aria-label="`${model.label} 下载进度`" />
                 <div class="transfer-details mono">
                   <span v-if="model.phase || model.source">{{ [model.phase, sourceLabels[model.source]].filter(Boolean).join(' · ') }}</span>
                   <span>{{ bytes(model.transfer.done) }}<template v-if="model.transfer.total"> / {{ bytes(model.transfer.total) }}</template></span>
@@ -212,11 +213,11 @@ function buttonText(model) {
             </div>
             <div class="file-actions">
               <button v-if="model.sharedCount" type="button" class="shared-link" @click="showShared">
-                {{ model.sharedCount }} shared {{ model.sharedCount === 1 ? 'file' : 'files' }}
+                {{ model.sharedCount }} 个共享文件
               </button>
               <details v-if="model.ownFiles.length || model.ownRuntime" :open="expanded[model.id] || undefined"
                 @toggle="expanded[model.id] = $event.target.open">
-                <summary>Model files</summary>
+                <summary>模型文件</summary>
                 <ModelFileList :files="model.ownFiles" :runtimes="model.ownRuntime ? [model.ownRuntime] : []" />
               </details>
             </div>

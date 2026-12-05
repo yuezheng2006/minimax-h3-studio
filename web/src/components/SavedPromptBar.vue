@@ -76,7 +76,7 @@ onBeforeUnmount(clearPress)
 </script>
 
 <template>
-  <div v-if="items.length" class="saved-bar" role="list" aria-label="Saved prompts">
+  <div v-if="items.length" class="saved-bar" role="list" aria-label="已保存的提示词">
     <button
       v-for="item in items"
       :key="item.id"
@@ -99,13 +99,13 @@ onBeforeUnmount(clearPress)
 
   <dialog ref="deleteDialog" class="confirm-dialog" aria-labelledby="del-saved-title" @click.self="closeDelete">
     <div v-if="pendingDelete" class="confirm-body">
-      <h3 id="del-saved-title">Delete saved prompt?</h3>
+      <h3 id="del-saved-title">删除已保存的提示词？</h3>
       <p class="confirm-name">{{ pendingDelete.name }}</p>
       <p class="confirm-preview">{{ pendingDelete.prompt }}</p>
       <div class="confirm-actions">
-        <button type="button" class="btn" @click="closeDelete">Cancel</button>
+        <button type="button" class="btn" @click="closeDelete">取消</button>
         <button type="button" class="btn danger" @click="confirmDelete">
-          <PhTrash :size="14" />Delete
+          <PhTrash :size="14" />删除
         </button>
       </div>
     </div>

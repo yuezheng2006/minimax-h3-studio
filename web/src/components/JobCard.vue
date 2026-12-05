@@ -15,8 +15,8 @@ import { PhBookmarkSimple, PhCube, PhArrowCounterClockwise, PhDownloadSimple, Ph
 const props = defineProps({ job: Object, now: Number, upscale: Object })
 const emit = defineEmits(['cancel', 'remove', 'reuse', 'save-prompt', 'use-ref', 'use-frame', 'use-audio', 'use-3d', 'use-edit', 'use-voice', 'upscale'])
 
-const STAGES = { preprocessing: 'Preparing audio', synthesizing: 'Generating speech', transcribing: 'Transcribing audio', loading: 'Loading model', composing: 'Writing the song', encoding: 'Reading the prompt', sampling: 'Generating picture and sound', decoding: 'Decoding video', saving: 'Saving file', reading: 'Reading the video', upscaling: 'Upscaling', separating: 'Separating lead vocal', pitch: 'Reading the melody', converting: 'Converting the singing voice', editing: 'Editing the audio', mixing: 'Mixing the cover' }
-const MODES = { tts: 'Speech', asr: 'Transcription', i23d: '3D', t2v: 'Text', i2v: 'First frame', fl2v: 'First + last', r2v: 'Reference', t2i: 'Picture', i2i: 'Image edit', t2m: 'Music', upscale: 'Upscale', cover: 'Song cover', audio_edit: 'Audio edit' }
+const STAGES = { preprocessing: '正在准备音频', synthesizing: '正在生成语音', transcribing: '正在转写音频', loading: '正在加载模型', composing: '正在作曲', encoding: '正在读取提示词', sampling: '正在生成画面与声音', decoding: '正在解码视频', saving: '正在保存文件', reading: '正在读取视频', upscaling: '正在放大', separating: '正在分离主唱', pitch: '正在提取旋律', converting: '正在转换歌声音色', editing: '正在编辑音频', mixing: '正在混合翻唱音轨' }
+const MODES = { tts: '语音', asr: '转写', i23d: '3D', t2v: '文字', i2v: '首帧', fl2v: '首尾帧', r2v: '参考图', t2i: '图像', i2i: '图像编辑', t2m: '音乐', upscale: '放大', cover: '歌曲翻唱', audio_edit: '音频编辑' }
 
 // Sampling dominates the run time, so it gets most of the bar.
 const SPANS = { loading: [0, 0], encoding: [0, 0.05], sampling: [0.05, 0.86], decoding: [0.86, 0.98], saving: [0.98, 1] }
@@ -87,7 +87,7 @@ const upscalers = computed(() => {
     .map((u) => ({ ...u, targets: (u.targets || props.upscale.targets).filter(fits) }))
     .filter((u) => u.targets.length)
 })
-const created = computed(() => new Date(props.job.created_at * 1000).toLocaleString('en-US', {
+const created = computed(() => new Date(props.job.created_at * 1000).toLocaleString('zh-CN', {
   month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
 }))
 
@@ -120,9 +120,9 @@ onBeforeUnmount(() => observer?.disconnect())
       <TranscriptResult v-if="isASR && job.status === 'done'" :transcript="job.result?.transcript" />
       <ModelPreview v-else-if="is3D && job.model_3d_url" :src="job.model_3d_url" :poster="job.thumb_url" />
       <div v-else-if="(isMusic || isSpeech || isAudioTool) && job.status === 'done' && job.audio_url" class="player">
-        <div v-if="isAudioTool && job.input_media_url" class="compare-audio" role="group" aria-label="Audio version">
-          <button type="button" class="btn small" :aria-pressed="!original" @click="compareAudio(false)">{{ job.mode === 'cover' ? 'Cover' : 'Edited' }}</button>
-          <button type="button" class="btn small" :aria-pressed="original" @click="compareAudio(true)">Original</button>
+        <div v-if="isAudioTool && job.input_media_url" class="compare-audio" role="group" aria-label="音频版本">
+          <button type="button" class="btn small" :aria-pressed="!original" @click="compareAudio(false)">{{ job.mode === 'cover' ? '翻唱' : '编辑后' }}</button>
+          <button type="button" class="btn small" :aria-pressed="original" @click="compareAudio(true)">原音</button>
         </div>
         <PhSpeakerHigh v-else-if="isSpeech" :size="34" weight="duotone" /><PhMusicNotes v-else :size="34" weight="duotone" />
         <audio ref="audioPlayer" :src="original ? job.input_media_url : job.audio_url" controls
@@ -150,9 +150,9 @@ onBeforeUnmount(() => observer?.disconnect())
             <span class="stage">{{ (is3D && MESH_STAGES[job.stage]) || STAGES[job.stage] || job.stage }}</span>
             <span class="track" :class="{ indeterminate: isNativeAudio }"><span :style="{ transform: `scaleX(${overall})` }" /></span>
           </template>
-          <span v-else-if="job.status === 'queued'" class="stage">Queued, #{{ job.queue_position }}</span>
-          <span v-else-if="job.status === 'failed'" class="stage failed"><PhWarningCircle :size="18" />Generation failed</span>
-          <span v-else class="stage muted">Canceled</span>
+          <span v-else-if="job.status === 'queued'" class="stage">排队中，第 {{ job.queue_position }}</span>
+          <span v-else-if="job.status === 'failed'" class="stage failed"><PhWarningCircle :size="18" />生成失败</span>
+          <span v-else class="stage muted">已取消</span>
         </div>
       </template>
     </div>
@@ -161,22 +161,22 @@ onBeforeUnmount(() => observer?.disconnect())
       <div class="prompt">
         <p ref="sceneEl" class="scene" :class="{ open: expanded }">{{ scene }}</p>
         <button v-if="clamped || expanded" class="more" @click="expanded = !expanded">
-          {{ expanded ? 'Show less' : 'Show more' }}
+          {{ expanded ? '收起' : '展开' }}
         </button>
       </div>
 
       <details v-if="job.lyrics" class="lyrics">
-        <summary>Lyrics</summary>
+        <summary>歌词</summary>
         <pre>{{ job.lyrics }}</pre>
       </details>
 
       <dl class="specs mono">
-        <div><dt>Mode</dt><dd>{{ isSpeech ? ({ generate: 'Speech', clone: 'Voice clone', design: 'Voice design' }[job.audio_options?.speech_mode] || 'Speech') : MODES[job.mode] || job.mode }}<template v-if="job.mode === 'r2v'"><template v-if="job.refs.length || !job.ref_videos?.length"> ×{{ job.refs.length }}</template><template v-if="job.ref_videos?.length"> + {{ job.ref_videos.length }} video</template></template><PhImage v-else-if="job.image" :size="12" /><PhSpeakerHigh v-if="job.guide_audio" :size="12" :title="`Guide audio from ${job.audio_start || 0} s`" /></dd></div>
-        <div v-if="!isMusic && !is3D && !isNativeAudio && !isAudioTool"><dt>Size</dt><dd>{{ job.width }}×{{ job.height }}</dd></div>
-        <div v-if="!isPicture && !is3D"><dt>Length</dt><dd>{{ clipLength }}</dd></div>
-        <div v-if="is3D"><dt>Detail</dt><dd>{{ job.mesh_options?.resolution }} · {{ (job.mesh_options?.texture_size || 2048) / 1024 }}K</dd></div>
-        <div v-if="is3D && job.result?.faces"><dt>Faces</dt><dd>{{ job.result.faces.toLocaleString() }}</dd></div>
-        <div><dt>Time</dt><dd>{{ elapsed === null ? '-' : `${elapsed}s` }}</dd></div>
+        <div><dt>模式</dt><dd>{{ isSpeech ? ({ generate: '语音', clone: '声音克隆', design: '声音设计' }[job.audio_options?.speech_mode] || '语音') : MODES[job.mode] || job.mode }}<template v-if="job.mode === 'r2v'"><template v-if="job.refs.length || !job.ref_videos?.length"> ×{{ job.refs.length }}</template><template v-if="job.ref_videos?.length"> + {{ job.ref_videos.length }} video</template></template><PhImage v-else-if="job.image" :size="12" /><PhSpeakerHigh v-if="job.guide_audio" :size="12" :title="`引导音频从第 ${job.audio_start || 0} 秒开始`" /></dd></div>
+        <div v-if="!isMusic && !is3D && !isNativeAudio && !isAudioTool"><dt>尺寸</dt><dd>{{ job.width }}×{{ job.height }}</dd></div>
+        <div v-if="!isPicture && !is3D"><dt>时长</dt><dd>{{ clipLength }}</dd></div>
+        <div v-if="is3D"><dt>细节</dt><dd>{{ job.mesh_options?.resolution }} · {{ (job.mesh_options?.texture_size || 2048) / 1024 }}K</dd></div>
+        <div v-if="is3D && job.result?.faces"><dt>面数</dt><dd>{{ job.result.faces.toLocaleString() }}</dd></div>
+        <div><dt>耗时</dt><dd>{{ elapsed === null ? '-' : `${elapsed}s` }}</dd></div>
       </dl>
 
       <p v-if="job.models" class="models mono" :title="[job.models.unet, job.models.lora].filter(Boolean).join('\n')">
@@ -184,7 +184,7 @@ onBeforeUnmount(() => observer?.disconnect())
       </p>
 
       <details v-if="job.status === 'failed' && job.error" class="error">
-        <summary>Show error</summary>
+        <summary>查看错误</summary>
         <pre>{{ job.error }}</pre>
       </details>
 
@@ -192,40 +192,40 @@ onBeforeUnmount(() => observer?.disconnect())
         <span class="meta mono" :title="`seed ${job.seed}`">{{ [job.preset, created].filter(Boolean).join(' · ') }}</span>
         <ActionStrip class="actions">
           <button v-if="job.status === 'queued' || job.status === 'running'" class="btn danger small" @click="emit('cancel', job)">
-            <PhStop :size="13" weight="fill" />Cancel
+            <PhStop :size="13" weight="fill" />取消
           </button>
           <template v-else>
             <a v-for="(url, format) in job.transcript_urls || {}" :key="format" class="btn small" :href="url" :download="`transcript_${job.id}.${format === 'words' ? 'words.json' : format}`"><PhDownloadSimple :size="14" />{{ format === 'words' ? 'Words JSON' : format.toUpperCase() }}</a>
             <a v-if="job.model_3d_url" class="btn small" :href="job.model_3d_url" :download="`pixal3d_${job.id}.glb`"><PhDownloadSimple :size="14" />GLB</a>
             <a v-if="job.video_url" class="btn small" :href="job.video_url" :download="`h3_${job.id}.mp4`">
-              <PhDownloadSimple :size="14" />Download
+              <PhDownloadSimple :size="14" />下载
             </a>
-            <MediaShareButton v-if="job.status === 'done' && job.video_url" :url="job.video_url" :filename="`h3_${job.id}.mp4`" mime="video/mp4" label="Save" />
+            <MediaShareButton v-if="job.status === 'done' && job.video_url" :url="job.video_url" :filename="`h3_${job.id}.mp4`" mime="video/mp4" label="保存" />
             <a v-if="job.audio_url" class="btn small" :href="job.audio_url" :download="isAudioTool ? `${job.mode}_${job.id}.wav` : `${isSpeech ? 'speech' : 'music'}_${job.id}.${isSpeech ? 'wav' : 'mp3'}`">
-              <PhDownloadSimple :size="14" />Download
+              <PhDownloadSimple :size="14" />下载
             </a>
-            <a v-if="job.picture_url" class="btn icon small" :href="job.picture_url" :download="`${job.image_model || 'moss'}_${job.id}.png`" aria-label="Download" title="Download">
+            <a v-if="job.picture_url" class="btn icon small" :href="job.picture_url" :download="`${job.image_model || 'moss'}_${job.id}.png`" aria-label="下载" title="下载">
               <PhDownloadSimple :size="14" />
             </a>
-            <MediaShareButton v-if="job.picture_url" :url="job.picture_url" :filename="`${job.image_model || 'moss'}_${job.id}.png`" mime="image/png" label="Save" />
-            <button v-if="isASR" class="btn small" @click="emit('reuse', job, false)"><PhArrowCounterClockwise :size="14" />Reuse</button>
+            <MediaShareButton v-if="job.picture_url" :url="job.picture_url" :filename="`${job.image_model || 'moss'}_${job.id}.png`" mime="image/png" label="保存" />
+            <button v-if="isASR" class="btn small" @click="emit('reuse', job, false)"><PhArrowCounterClockwise :size="14" />复用</button>
             <ReuseMenu v-else-if="!isUpscale" :seed="job.seed" @select="(withSeed) => emit('reuse', job, withSeed)" />
             <VideoExport v-if="job.status === 'done' && job.video_url" :job="job" />
-            <button v-if="isSpeech && job.audio_url && job.duration <= 30" class="btn small" @click="emit('use-voice', job)"><PhSpeakerHigh :size="14" />Clone voice</button>
-            <button v-if="job.audio_url" class="btn small" title="Use as the guide audio of a video" @click="emit('use-audio', job)">
+            <button v-if="isSpeech && job.audio_url && job.duration <= 30" class="btn small" @click="emit('use-voice', job)"><PhSpeakerHigh :size="14" />克隆声音</button>
+            <button v-if="job.audio_url" class="btn small" title="用作视频引导音频" @click="emit('use-audio', job)">
               <PhFilmStrip :size="14" />Video
             </button>
             <template v-if="job.picture_url">
-              <button class="btn small" title="Edit this picture with Klein or Qwen" @click="emit('use-edit', job)"><PhImage :size="14" />Edit</button>
-              <button class="btn small" title="Turn this picture into a 3D model" @click="emit('use-3d', job)"><PhCube :size="14" />3D</button>
-              <button class="btn small" title="Use as a reference image" @click="emit('use-ref', job)"><PhUserFocus :size="14" />Reference</button>
-              <button class="btn small" title="Use as the first frame" @click="emit('use-frame', job)"><PhFilmStrip :size="14" />Frame</button>
+              <button class="btn small" title="用 Klein 或 Qwen 编辑此图" @click="emit('use-edit', job)"><PhImage :size="14" />编辑</button>
+              <button class="btn small" title="从此图生成 3D 模型" @click="emit('use-3d', job)"><PhCube :size="14" />3D</button>
+              <button class="btn small" title="用作参考图" @click="emit('use-ref', job)"><PhUserFocus :size="14" />参考图</button>
+              <button class="btn small" title="用作首帧" @click="emit('use-frame', job)"><PhFilmStrip :size="14" />首帧</button>
             </template>
             <UpscaleMenu v-if="upscalers.length" :upscalers="upscalers" @select="(upscaler, target) => emit('upscale', job, upscaler, target)" />
-            <button v-if="canSavePrompt" class="btn small" title="Save prompt for quick reuse" @click="emit('save-prompt', job)">
-              <PhBookmarkSimple :size="14" />Save prompt
+            <button v-if="canSavePrompt" class="btn small" title="保存提示词以便复用" @click="emit('save-prompt', job)">
+              <PhBookmarkSimple :size="14" />保存提示词
             </button>
-            <button class="btn icon small danger" aria-label="Delete" @click="emit('remove', job)"><PhTrash :size="14" /></button>
+            <button class="btn icon small danger" aria-label="删除" @click="emit('remove', job)"><PhTrash :size="14" /></button>
           </template>
         </ActionStrip>
       </footer>
